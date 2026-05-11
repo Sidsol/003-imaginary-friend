@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Imaginary Friend — Mobile UI Kit</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#0f0f1a; font-family:'Nunito',sans-serif; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:40px 20px 60px; gap:48px; }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+@keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
+@keyframes popIn { 0%{transform:scale(0.6);opacity:0} 80%{transform:scale(1.08)} 100%{transform:scale(1);opacity:1} }
+@keyframes ripple { 0%{transform:scale(0.8);opacity:0.8} 100%{transform:scale(2.2);opacity:0} }
+@keyframes shimmer { 0%,100%{opacity:0.3} 50%{opacity:1} }
+@keyframes waveIn { from{transform:translateY(24px);opacity:0} to{transform:translateY(0);opacity:1} }
+h1 { color:white; font-size:22px; font-weight:900; letter-spacing:-0.5px; }
+h2 { color:rgba(255,255,255,0.5); font-size:12px; font-weight:700; letter-spacing:2px; text-transform:uppercase; }
+.section { display:flex; flex-direction:column; align-items:center; gap:16px; width:100%; max-width:1200px; }
+.phones { display:flex; gap:32px; flex-wrap:wrap; justify-content:center; }
+/* phone shell */
+.phone { width:390px; height:844px; background:#1a1a2e; border-radius:50px; position:relative; overflow:hidden; box-shadow:0 40px 80px rgba(0,0,0,0.6), inset 0 0 0 2px rgba(255,255,255,0.08); flex-shrink:0; }
+.screen { position:absolute; inset:0; overflow:hidden; border-radius:50px; }
+/* status bar */
+.statusbar { position:absolute; top:0; left:0; right:0; height:52px; display:flex; align-items:flex-end; justify-content:space-between; padding:0 28px 10px; z-index:100; pointer-events:none; }
+.statusbar-time { font-size:15px; font-weight:800; color:#3a3060; }
+.statusbar-icons { display:flex; gap:5px; align-items:center; }
+.statusbar-icons span { font-size:13px; color:#3a3060; font-weight:700; }
+/* home indicator */
+.home-indicator { position:absolute; bottom:8px; left:50%; transform:translateX(-50%); width:134px; height:5px; background:rgba(58,48,96,0.3); border-radius:99px; z-index:100; }
+</style>
+</head>
+<body>
+<script type="text/babel">
+const { useState } = React;
+
+/* ── TOKENS ── */
+const T = {
+  gradientBg: 'linear-gradient(165deg, #b8eee4 0%, #d8f0e8 28%, #f8f0c4 60%, #fce0b8 100%)',
+  gradientPrimary: 'linear-gradient(135deg, #6b7ef0, #4b5ed0)',
+  ink: '#3a3060',
+  ink2: 'rgba(58,48,96,0.6)',
+  ink3: 'rgba(58,48,96,0.4)',
+  surface: 'rgba(255,255,255,0.82)',
+  surfaceStrong: 'rgba(255,255,255,0.92)',
+  accent: '#5b6ef0',
+  shadowCard: '0 8px 32px rgba(58,48,96,0.12)',
+  shadowBtn: '0 8px 24px rgba(91,110,240,0.4)',
+};
+
+/* ── WAVY BG ── */
+const WavyBg = ({ color = 'rgba(255,255,255,0.18)' }) => (
+  <svg style={{position:'absolute',inset:0,width:'100%',height:'100%',pointerEvents:'none'}} viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice">
+    <path d="M-40 120 Q60 80 160 130 Q260 180 360 120 Q430 80 480 110" stroke={color} strokeWidth="2" fill="none"/>
+    <path d="M-40 160 Q60 120 160 170 Q260 220 360 160 Q430 120 480 150" stroke={color} strokeWidth="1.5" fill="none"/>
+    <path d="M-40 200 Q60 160 160 210 Q260 260 360 200 Q430 160 480 190" stroke={color} strokeWidth="1" fill="none"/>
+    <path d="M-40 640 Q80 600 180 650 Q280 700 380 640 Q440 610 490 630" stroke={color} strokeWidth="2" fill="none"/>
+    <path d="M-40 680 Q80 640 180 690 Q280 730 380 680 Q440 650 490 670" stroke={color} strokeWidth="1.5" fill="none"/>
+  </svg>
+);
+
+/* ── STATUS BAR ── */
+const StatusBar = ({ dark = false }) => (
+  <div className="statusbar">
+    <span className="statusbar-time" style={{color: dark ? 'rgba(255,255,255,0.85)' : T.ink}}>9:41</span>
+    <div className="statusbar-icons">
+      <span style={{color: dark ? 'rgba(255,255,255,0.85)' : T.ink}}>●●●</span>
+      <span style={{color: dark ? 'rgba(255,255,255,0.85)' : T.ink}}>WiFi</span>
+      <span style={{color: dark ? 'rgba(255,255,255,0.85)' : T.ink}}>⬛</span>
+    </div>
+  </div>
+);
+
+/* ── COMPANION SVGs (inline, minimal) ── */
+const PipSVG = () => (
+  <svg viewBox="0 0 200 220" width="100%" height="100%" fill="none">
+    <defs><radialGradient id="kit_p1" cx="40%" cy="35%" r="65%"><stop offset="0%" stopColor="#FFBC8E"/><stop offset="100%" stopColor="#E8734A"/></radialGradient></defs>
+    <ellipse cx="100" cy="140" rx="72" ry="68" fill="url(#kit_p1)"/>
+    <path d="M100 72 Q96 52 104 40 Q108 32 106 24" stroke="#E8734A" strokeWidth="5" strokeLinecap="round" fill="none"/>
+    <circle cx="106" cy="22" r="7" fill="#FF9966"/>
+    <ellipse cx="68" cy="158" rx="12" ry="8" fill="rgba(255,120,80,0.35)"/>
+    <ellipse cx="132" cy="158" rx="12" ry="8" fill="rgba(255,120,80,0.35)"/>
+    <circle cx="84" cy="138" r="10" fill="#1a1a2e"/><circle cx="116" cy="138" r="10" fill="#1a1a2e"/>
+    <circle cx="87" cy="134" r="4" fill="white"/><circle cx="119" cy="134" r="4" fill="white"/>
+    <path d="M86 158 Q100 172 114 158" stroke="#1a1a2e" strokeWidth="4" strokeLinecap="round" fill="none"/>
+    <ellipse cx="80" cy="204" rx="18" ry="10" fill="#E8734A"/><ellipse cx="120" cy="204" rx="18" ry="10" fill="#E8734A"/>
+  </svg>
+);
+
+const MochiSVG = () => (
+  <svg viewBox="0 0 200 220" width="100%" height="100%" fill="none">
+    <defs><radialGradient id="kit_p2" cx="38%" cy="32%" r="65%"><stop offset="0%" stopColor="#FFF0F8"/><stop offset="100%" stopColor="#F0C8E0"/></radialGradient></defs>
+    <ellipse cx="100" cy="138" rx="75" ry="72" fill="url(#kit_p2)"/>
+    <ellipse cx="65" cy="75" rx="18" ry="28" fill="#F8D8EC" transform="rotate(-15 65 75)"/>
+    <ellipse cx="135" cy="75" rx="18" ry="28" fill="#F8D8EC" transform="rotate(15 135 75)"/>
+    <ellipse cx="65" cy="75" rx="10" ry="18" fill="#FFB8D8" transform="rotate(-15 65 75)"/>
+    <ellipse cx="135" cy="75" rx="10" ry="18" fill="#FFB8D8" transform="rotate(15 135 75)"/>
+    <ellipse cx="68" cy="152" rx="14" ry="9" fill="rgba(255,150,180,0.4)"/>
+    <ellipse cx="132" cy="152" rx="14" ry="9" fill="rgba(255,150,180,0.4)"/>
+    <path d="M78 132 Q84 124 90 132" stroke="#1a1a2e" strokeWidth="4" strokeLinecap="round" fill="none"/>
+    <path d="M110 132 Q116 124 122 132" stroke="#1a1a2e" strokeWidth="4" strokeLinecap="round" fill="none"/>
+    <ellipse cx="100" cy="144" rx="5" ry="3.5" fill="#F08888"/>
+    <path d="M90 152 Q100 162 110 152" stroke="#1a1a2e" strokeWidth="3.5" strokeLinecap="round" fill="none"/>
+    <ellipse cx="78" cy="206" rx="20" ry="11" fill="#F0C0D8"/><ellipse cx="122" cy="206" rx="20" ry="11" fill="#F0C0D8"/>
+  </svg>
+);
+
+/* ── SCREEN: HOME ── */
+const HomeScreen = ({ onNav }) => (
+  <div style={{position:'absolute',inset:0,background:T.gradientBg,fontFamily:'Nunito',overflow:'hidden'}}>
+    <WavyBg/>
+    <StatusBar/>
+    <div style={{padding:'54px 24px 0',display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+      <div>
+        <div style={{fontSize:12,fontWeight:700,color:T.ink3,letterSpacing:2,textTransform:'uppercase'}}>Good morning!</div>
+        <div style={{fontSize:22,fontWeight:900,color:T.ink,marginTop:2}}>Ready to play? ✨</div>
+      </div>
+      <button style={{width:40,height:40,borderRadius:99,border:'none',background:'rgba(255,255,255,0.65)',fontSize:18,cursor:'pointer',boxShadow:'0 2px 12px rgba(58,48,96,0.12)'}}>🔔</button>
+    </div>
+    <div style={{display:'flex',flexDirection:'column',alignItems:'center',padding:'24px 0 12px',position:'relative'}}>
+      <div style={{position:'absolute',width:180,height:180,borderRadius:'50%',background:'radial-gradient(circle, rgba(244,149,106,0.2) 0%, transparent 70%)',filter:'blur(20px)'}}/>
+      <div onClick={()=>onNav('voice')} style={{width:180,height:198,cursor:'pointer',animation:'float 3.2s ease-in-out infinite',filter:'drop-shadow(0 16px 32px rgba(58,48,96,0.18))'}}>
+        <PipSVG/>
+      </div>
+      <div style={{background:'rgba(255,255,255,0.75)',backdropFilter:'blur(8px)',borderRadius:99,padding:'8px 20px',marginTop:6,fontSize:15,fontWeight:800,color:T.ink,boxShadow:'0 4px 16px rgba(58,48,96,0.1)'}}>
+        Pip 💬
+      </div>
+      <div style={{fontSize:12,fontWeight:600,color:T.ink3,marginTop:8}}>Tap Pip to talk!</div>
+    </div>
+    <div style={{display:'flex',justifyContent:'center',paddingBottom:12}}>
+      <button onClick={()=>onNav('voice')} style={{width:64,height:64,borderRadius:'50%',border:'none',background:T.gradientPrimary,fontSize:26,cursor:'pointer',boxShadow:T.shadowBtn,animation:'pulse 2.4s ease-in-out infinite'}}>🎙️</button>
+    </div>
+    <div style={{padding:'0 20px 44px'}}>
+      <div style={{fontSize:12,fontWeight:700,color:T.ink3,letterSpacing:1,textTransform:'uppercase',marginBottom:10,paddingLeft:2}}>What do you want to do?</div>
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10}}>
+        {[['📖','Story Time','#9050e0','linear-gradient(135deg,#efe0ff,#dfc8ff)','story'],['🔢','Math Time','#2090d0','linear-gradient(135deg,#d8f0ff,#b8e0ff)','math'],['🔬','Learn Time','#20a060','linear-gradient(135deg,#d0f8e8,#a8ecd0)','learn'],['🎮','Play Time','#e06020','linear-gradient(135deg,#ffe8d0,#ffd0a8)','play']].map(([icon,label,color,bg,id])=>(
+          <button key={id} onClick={()=>onNav(id)} style={{padding:'14px 10px',borderRadius:22,border:'none',background:bg,cursor:'pointer',fontFamily:'Nunito',display:'flex',flexDirection:'column',alignItems:'center',gap:5}}>
+            <span style={{fontSize:26}}>{icon}</span>
+            <span style={{fontSize:12,fontWeight:800,color}}>{label}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+    <div className="home-indicator"/>
+  </div>
+);
+
+/* ── SCREEN: CHARACTER SELECT ── */
+const CharacterSelectScreen = ({ onNav }) => {
+  const [idx, setIdx] = useState(1);
+  const chars = [
+    {name:'Pip',tag:'Curious & playful',color:'#F4956A',SVG:PipSVG},
+    {name:'Mochi',tag:'Sweet & gentle',color:'#E8C4D8',SVG:MochiSVG},
+    {name:'Violet',tag:'Clever & imaginative',color:'#B8A0E0',SVG:PipSVG},
+    {name:'Sunny',tag:'Energetic & funny',color:'#F5D06A',SVG:MochiSVG},
+  ];
+  const c = chars[idx];
+  return (
+    <div style={{position:'absolute',inset:0,background:T.gradientBg,fontFamily:'Nunito',overflow:'hidden',display:'flex',flexDirection:'column'}}>
+      <WavyBg/>
+      <StatusBar/>
+      <div style={{padding:'54px 24px 0',textAlign:'center',animation:'waveIn 0.5s both'}}>
+        <div style={{fontSize:12,fontWeight:700,color:T.ink3,letterSpacing:2,textTransform:'uppercase',marginBottom:5}}>Choose your companion</div>
+        <div style={{fontSize:24,fontWeight:900,color:T.ink}}>Who's your friend?</div>
+      </div>
+      <div style={{flex:1,display:'flex',alignItems:'center',justifyContent:'center',position:'relative'}}>
+        {chars.map((ch,i)=>{
+          const dist=i-idx, offset=dist*190, scale=dist===0?1:0.62, opacity=Math.abs(dist)>1.4?0:dist===0?1:0.7;
+          return (
+            <div key={i} onClick={()=>setIdx(i)} style={{position:'absolute',width:185,height:205,transform:`translateX(${offset}px) scale(${scale})`,opacity,zIndex:dist===0?10:1,transition:'all 0.35s cubic-bezier(0.34,1.3,0.64,1)',animation:dist===0?'float 3.2s ease-in-out infinite':'none',cursor:'pointer'}}>
+              <ch.SVG/>
+            </div>
+          );
+        })}
+      </div>
+      <div style={{textAlign:'center',paddingBottom:8}}>
+        <div style={{fontSize:26,fontWeight:900,color:T.ink}}>{c.name}</div>
+        <div style={{fontSize:13,fontWeight:600,color:T.ink2,marginTop:2}}>{c.tag}</div>
+      </div>
+      <div style={{display:'flex',gap:7,justifyContent:'center',padding:'8px 0 16px'}}>
+        {chars.map((_,i)=><div key={i} onClick={()=>setIdx(i)} style={{width:i===idx?20:7,height:7,borderRadius:99,cursor:'pointer',background:i===idx?T.accent:'rgba(58,48,96,0.2)',transition:'all 0.3s'}}/>)}
+      </div>
+      <div style={{padding:'0 28px 48px',display:'flex',gap:10}}>
+        <button style={{flex:1,height:52,borderRadius:99,border:'2px solid rgba(58,48,96,0.15)',background:'rgba(255,255,255,0.6)',fontSize:15,fontWeight:700,color:T.ink2,cursor:'pointer',fontFamily:'Nunito'}}>Cancel</button>
+        <button onClick={()=>onNav('name')} style={{flex:2,height:52,borderRadius:99,border:'none',background:T.gradientPrimary,fontSize:15,fontWeight:800,color:'white',cursor:'pointer',fontFamily:'Nunito',boxShadow:T.shadowBtn}}>Select {c.name}!</button>
+      </div>
+      <div className="home-indicator"/>
+    </div>
+  );
+};
+
+/* ── SCREEN: VOICE ── */
+const VoiceScreen = ({ onNav }) => {
+  const [state, setState] = useState('idle');
+  const bgs = {idle:T.gradientBg,'listening':'linear-gradient(165deg,#c0d8ff,#d0e4ff,#e8d0ff,#f0c8ff)','speaking':'linear-gradient(165deg,#b8f0e0,#d0f0d8,#e8f4b8,#f0e8a0)'};
+  const labels = {idle:'Tap to talk',listening:'Listening…',speaking:'Pip says…'};
+  const tap = () => {
+    if(state==='idle'){setState('listening');setTimeout(()=>setState('speaking'),2000);}
+    else setState('idle');
+  };
+  return (
+    <div style={{position:'absolute',inset:0,background:bgs[state],fontFamily:'Nunito',overflow:'hidden',display:'flex',flexDirection:'column',alignItems:'center',transition:'background 0.6s'}}>
+      <WavyBg/>
+      <StatusBar/>
+      <div style={{position:'absolute',top:54,left:20,zIndex:10}}>
+        <button onClick={()=>{setState('idle');onNav('home');}} style={{width:38,height:38,borderRadius:99,border:'none',background:'rgba(255,255,255,0.6)',cursor:'pointer',fontSize:18,display:'flex',alignItems:'center',justifyContent:'center',boxShadow:'0 2px 10px rgba(58,48,96,0.1)'}}>←</button>
+      </div>
+      <div style={{paddingTop:58,fontSize:16,fontWeight:800,color:T.ink}}>Pip</div>
+      <div style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',position:'relative'}}>
+        {state==='listening'&&[1,2,3].map(i=><div key={i} style={{position:'absolute',width:200+i*55,height:200+i*55,borderRadius:'50%',border:`2px solid rgba(91,110,240,${0.3-i*0.08})`,animation:`ripple 1.6s ${i*0.4}s ease-out infinite`}}/>)}
+        <div onClick={tap} style={{width:185,height:205,cursor:'pointer',animation:state==='listening'?'pulse 0.8s ease-in-out infinite':'float 3s ease-in-out infinite',filter:'drop-shadow(0 16px 32px rgba(58,48,96,0.18))'}}>
+          <PipSVG/>
+        </div>
+      </div>
+      {state==='speaking'&&(
+        <div style={{margin:'0 24px',background:'rgba(255,255,255,0.88)',borderRadius:18,padding:'14px 18px',boxShadow:T.shadowCard,animation:'popIn 0.4s both'}}>
+          <div style={{fontSize:11,fontWeight:700,color:'rgba(91,110,240,0.7)',textTransform:'uppercase',letterSpacing:1,marginBottom:4}}>Pip says</div>
+          <div style={{fontSize:14,fontWeight:600,color:T.ink,lineHeight:1.5}}>Did you know stars are giant balls of fire way, way far away? Some are bigger than our solar system! ⭐</div>
+        </div>
+      )}
+      <div style={{padding:'20px 28px 48px',display:'flex',flexDirection:'column',alignItems:'center',gap:8}}>
+        <div style={{fontSize:12,fontWeight:700,color:T.ink3}}>{labels[state]}</div>
+        <button onClick={tap} style={{width:68,height:68,borderRadius:'50%',border:'none',background:state==='listening'?'linear-gradient(135deg,#f06060,#c02020)':T.gradientPrimary,fontSize:28,cursor:'pointer',boxShadow:state==='listening'?'0 8px 28px rgba(200,50,50,0.5)':T.shadowBtn,transition:'all 0.3s',animation:state==='idle'?'pulse 2.5s ease-in-out infinite':'none'}}>
+          {state==='listening'?'⏹️':'🎙️'}
+        </button>
+      </div>
+      <div className="home-indicator"/>
+    </div>
+  );
+};
+
+/* ── SCREEN: NAME FRIEND ── */
+const NameScreen = ({ onNav }) => {
+  const [name, setName] = useState('');
+  const [focused, setFocused] = useState(false);
+  return (
+    <div style={{position:'absolute',inset:0,background:T.gradientBg,fontFamily:'Nunito',overflow:'hidden',display:'flex',flexDirection:'column',alignItems:'center'}}>
+      <WavyBg/>
+      <StatusBar/>
+      <div style={{paddingTop:58,textAlign:'center',animation:'waveIn 0.5s both'}}>
+        <div style={{fontSize:12,fontWeight:700,color:T.ink3,letterSpacing:2,textTransform:'uppercase',marginBottom:5}}>Step 2 of 2</div>
+        <div style={{fontSize:22,fontWeight:900,color:T.ink}}>Name your friend!</div>
+        <div style={{fontSize:13,fontWeight:600,color:T.ink2,marginTop:3}}>What should Mochi be called?</div>
+      </div>
+      <div style={{width:148,height:163,marginTop:20,animation:'float 3s ease-in-out infinite'}}>
+        <MochiSVG/>
+      </div>
+      <div style={{background:'white',borderRadius:20,padding:'12px 20px',marginTop:8,boxShadow:T.shadowCard,fontSize:14,fontWeight:700,color:T.ink,position:'relative',animation:'popIn 0.5s 0.3s both'}}>
+        I can't wait to meet you! 🌟
+        <div style={{position:'absolute',bottom:-10,left:'50%',transform:'translateX(-50%)',width:0,height:0,borderLeft:'10px solid transparent',borderRight:'10px solid transparent',borderTop:'12px solid white'}}/>
+      </div>
+      <div style={{width:'100%',padding:'28px 28px 0'}}>
+        <input value={name} onChange={e=>setName(e.target.value)} onFocus={()=>setFocused(true)} onBlur={()=>setFocused(false)} placeholder="Give me a name…" maxLength={18} style={{width:'100%',height:54,borderRadius:16,border:`2px solid ${focused?T.accent:'rgba(58,48,96,0.15)'}`,background:'rgba(255,255,255,0.8)',fontSize:18,fontWeight:700,color:T.ink,padding:'0 20px',outline:'none',fontFamily:'Nunito',textAlign:'center',boxShadow:focused?'0 0 0 4px rgba(91,110,240,0.15)':'none',transition:'all 0.2s'}}/>
+      </div>
+      <div style={{flex:1}}/>
+      <div style={{padding:'0 28px 48px',width:'100%'}}>
+        <button onClick={()=>onNav('home')} disabled={name.trim().length<2} style={{width:'100%',height:52,borderRadius:99,border:'none',background:name.trim().length>=2?T.gradientPrimary:'rgba(58,48,96,0.15)',fontSize:16,fontWeight:800,color:name.trim().length>=2?'white':'rgba(58,48,96,0.35)',cursor:name.trim().length>=2?'pointer':'default',fontFamily:'Nunito',boxShadow:name.trim().length>=2?T.shadowBtn:'none',transition:'all 0.3s'}}>
+          Let's go! 🚀
+        </button>
+      </div>
+      <div className="home-indicator"/>
+    </div>
+  );
+};
+
+/* ── ROOT ── */
+function App() {
+  const [screen, setScreen] = useState('select');
+  const screens = {select:<CharacterSelectScreen onNav={setScreen}/>,name:<NameScreen onNav={setScreen}/>,home:<HomeScreen onNav={setScreen}/>,voice:<VoiceScreen onNav={setScreen}/>};
+  return screens[screen] || screens.home;
+}
+
+/* ── LAYOUT ── */
+function Root() {
+  const [active, setActive] = useState(null);
+  const phones = [
+    {id:'select', label:'Character Select'},
+    {id:'home',   label:'Home Screen'},
+    {id:'voice',  label:'Voice Mode'},
+    {id:'name',   label:'Name Friend'},
+  ];
+
+  return (
+    <>
+      <div style={{textAlign:'center'}}>
+        <h1 style={{color:'white',fontSize:24,fontWeight:900,letterSpacing:-0.5}}>Imaginary Friend</h1>
+        <h2 style={{marginTop:4}}>Mobile UI Kit — iOS MVP</h2>
+      </div>
+
+      <div style={{display:'flex',gap:32,flexWrap:'wrap',justifyContent:'center'}}>
+        {phones.map(({id,label})=>(
+          <div key={id} style={{display:'flex',flexDirection:'column',alignItems:'center',gap:12}}>
+            <div className="phone">
+              <div className="screen"><ScreenById id={id}/></div>
+            </div>
+            <span style={{color:'rgba(255,255,255,0.5)',fontSize:13,fontWeight:700}}>{label}</span>
+          </div>
+        ))}
+      </div>
+
+      <div style={{textAlign:'center',maxWidth:680}}>
+        <h2 style={{marginBottom:16}}>Interactive Demo — try the full flow</h2>
+        <div style={{display:'flex',justifyContent:'center'}}>
+          <div style={{width:390,height:844,background:'#1a1a2e',borderRadius:50,position:'relative',overflow:'hidden',boxShadow:'0 40px 80px rgba(0,0,0,0.6), inset 0 0 0 2px rgba(255,255,255,0.08)'}}>
+            <App/>
+            <div className="home-indicator"/>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function ScreenById({id}) {
+  const noop = ()=>{};
+  if(id==='select') return <CharacterSelectScreen onNav={noop}/>;
+  if(id==='name') return <NameScreen onNav={noop}/>;
+  if(id==='home') return <HomeScreen onNav={noop}/>;
+  if(id==='voice') return <VoiceScreen onNav={noop}/>;
+  return null;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<Root/>);
+</script>
+<div id="root"></div>
+</body>
+</html>

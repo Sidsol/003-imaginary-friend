@@ -1,0 +1,14 @@
+gates:
+  intent:
+    status: passed
+    reviewer: spec-review+code-review
+    mode: autopilot
+    findings_count: { high: 0, medium: 5, low: 4 }
+    timestamp: 2025-01-15T00:00:00Z
+  plan:
+    status: passed
+    reviewer: spec-review+code-review
+    mode: autopilot
+    findings_count: { high: 0, medium: 0, low: 0 }
+    notes: "Initial gate blocked with 2 high + 4 medium/low; retry applied 8 corrections (HIGH-1, HIGH-2, MEDIUM-1..5, LOW-1). Re-review surfaced one regression (ContentClamp forward-dep in S3.4) and a stale typecheck cmd in plan.md L662/677; orchestrator applied direct surgical edits. Final state clean."
+    timestamp: 2025-01-15T00:30:00Z

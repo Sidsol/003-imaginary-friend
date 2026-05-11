@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Nunito',sans-serif;background:linear-gradient(165deg,#b8eee4,#d8f0e8,#f8f0c4,#fce0b8);padding:28px;}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.card{background:rgba(255,255,255,0.82);border-radius:22px;padding:18px 20px;box-shadow:0 8px 32px rgba(58,48,96,0.12);}
+.label{font-size:11px;font-weight:700;color:rgba(58,48,96,0.4);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px;}
+</style></head><body>
+<div class="grid">
+  <div class="card">
+    <div class="label">Primary Button</div>
+    <button style="width:100%;height:52px;border-radius:99px;border:none;background:linear-gradient(135deg,#6b7ef0,#4b5ed0);font-size:16px;font-weight:800;color:white;cursor:pointer;font-family:'Nunito';box-shadow:0 8px 24px rgba(91,110,240,0.4)">Let's go! 🚀</button>
+  </div>
+  <div class="card">
+    <div class="label">Ghost Button</div>
+    <button style="width:100%;height:52px;border-radius:99px;border:2px solid rgba(58,48,96,0.15);background:rgba(255,255,255,0.6);font-size:16px;font-weight:700;color:rgba(58,48,96,0.6);cursor:pointer;font-family:'Nunito'">Cancel</button>
+  </div>
+  <div class="card">
+    <div class="label">Disabled Button</div>
+    <button style="width:100%;height:52px;border-radius:99px;border:none;background:rgba(58,48,96,0.15);font-size:16px;font-weight:800;color:rgba(58,48,96,0.35);cursor:default;font-family:'Nunito'">Continue</button>
+  </div>
+  <div class="card">
+    <div class="label">Icon Button (round)</div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <button style="width:44px;height:44px;border-radius:99px;border:none;background:rgba(255,255,255,0.65);font-size:20px;cursor:pointer;box-shadow:0 2px 10px rgba(58,48,96,0.1)">←</button>
+      <button style="width:44px;height:44px;border-radius:99px;border:none;background:rgba(255,255,255,0.65);font-size:20px;cursor:pointer;box-shadow:0 2px 10px rgba(58,48,96,0.1)">🔔</button>
+      <button style="width:68px;height:68px;border-radius:99px;border:none;background:linear-gradient(135deg,#6b7ef0,#4b5ed0);font-size:28px;cursor:pointer;box-shadow:0 8px 28px rgba(91,110,240,0.45)">🎙️</button>
+    </div>
+  </div>
+  <div class="card" style="grid-column:span 2">
+    <div class="label">Activity Buttons</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button style="flex:1;padding:14px 10px;border-radius:22px;border:none;background:linear-gradient(135deg,#efe0ff,#dfc8ff);cursor:pointer;font-family:'Nunito';display:flex;flex-direction:column;align-items:center;gap:4px">
+        <span style="font-size:26px">📖</span><span style="font-size:12px;font-weight:800;color:#9050e0">Story Time</span>
+      </button>
+      <button style="flex:1;padding:14px 10px;border-radius:22px;border:none;background:linear-gradient(135deg,#d8f0ff,#b8e0ff);cursor:pointer;font-family:'Nunito';display:flex;flex-direction:column;align-items:center;gap:4px">
+        <span style="font-size:26px">🔢</span><span style="font-size:12px;font-weight:800;color:#2090d0">Math Time</span>
+      </button>
+      <button style="flex:1;padding:14px 10px;border-radius:22px;border:none;background:linear-gradient(135deg,#d0f8e8,#a8ecd0);cursor:pointer;font-family:'Nunito';display:flex;flex-direction:column;align-items:center;gap:4px">
+        <span style="font-size:26px">🔬</span><span style="font-size:12px;font-weight:800;color:#20a060">Learn Time</span>
+      </button>
+      <button style="flex:1;padding:14px 10px;border-radius:22px;border:none;background:linear-gradient(135deg,#ffe8d0,#ffd0a8);cursor:pointer;font-family:'Nunito';display:flex;flex-direction:column;align-items:center;gap:4px">
+        <span style="font-size:26px">🎮</span><span style="font-size:12px;font-weight:800;color:#e06020">Play Time</span>
+      </button>
+    </div>
+  </div>
+</div>
+</body></html>

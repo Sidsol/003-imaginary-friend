@@ -1,0 +1,439 @@
+openapi: 3.1.0
+info:
+  title: Imaginary Friend Gateway — Session & Health API
+  version: 0.1.0-poc
+  summary: |
+    Auth-handshake + health surface for the Fastify gateway. Scope = feature 003.
+    Sibling endpoints (`POST /v1/turn`, SSE) belong to features 004 / 007 and are
+    NOT part of this contract.
+  description: |
+    Wire contract for the four endpoints owned by feature 003:
+      - `POST /v1/session/start`   — mint ephemeral token
+      - `POST /v1/session/refresh` — verify + re-mint (dual-secret window)
+      - `GET  /health`             — Fly-shaped cheap probe (no auth, no DB)
+      - `GET  /health/deep`        — `OPS_BEARER`-gated diagnostics
+
+    All transport-auth refusals (`auth_invalid`, `auth_replay`) on 401 responses
+    use a gateway-local `error` field. The single `refusal_reason` value this
+    feature emits is `rate_limit` on 429 — sourced from `RefusalReason` in
+    `imaginary-friend-shared-types` (`packages/shared-types/src/primitives.ts`).
+    The `RefusalReason` enum is conceptually scoped to LLM-content refusal
+    (architecture §6.2), so the gateway-local 401 `error` field does NOT live
+    in shared-types. Route handlers MUST import `RefusalReason.rate_limit` for
+    the 429 envelope — never inline string literals (spec FR-14, CC-7).
+
+servers:
+  - url: http://localhost:3000
+    description: local dev (`pnpm --filter imaginary-friend-gateway dev`)
+  - url: https://if-gateway-staging.fly.dev
+    description: Fly staging
+  - url: https://if-gateway-demo.fly.dev
+    description: Fly demo
+
+tags:
+  - name: session
+    description: Ephemeral-token handshake (HMAC-SHA-256, 30-min TTL, nonce bloom filter).
+  - name: health
+    description: Liveness (cheap) + diagnostics (deep, ops-gated).
+
+security: []  # endpoint-scoped below
+
+paths:
+  /v1/session/start:
+    post:
+      tags: [session]
+      operationId: sessionStart
+      summary: Mint an ephemeral token for a fresh app-launch session.
+      description: |
+        Exchanges the build-time `GATEWAY_BEARER` for a per-session HMAC-SHA-256
+        ephemeral token bound to `{bearer_hash, session_id, server_time, nonce}`.
+        Rate-limit key classes on this route: `bearer` + `ip` only (no
+        `session_id` yet — see CC-2 exception). Spec US-1 AS-1/AS-2; FR-2.
+      security:
+        - gatewayBearer: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SessionStartRequest'
+            examples:
+              minimal:
+                summary: Minimal start request
+                value:
+                  client_caps:
+                    cue_protocol_version: "1"
+      responses:
+        '200':
+          description: Token minted.
+          headers:
+            x-ratelimit-limit: { $ref: '#/components/headers/RateLimitLimit' }
+            x-ratelimit-remaining: { $ref: '#/components/headers/RateLimitRemaining' }
+            x-ratelimit-reset: { $ref: '#/components/headers/RateLimitReset' }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionEnvelope'
+              examples:
+                ok:
+                  value:
+                    ephemeral_token: "eyJiZWFyZXJfaGFzaCI6Ii4uLiJ9.7d6a91...mac"
+                    ttl_seconds: 1800
+                    server_time: "2026-05-10T12:00:00.000Z"
+                    session_id: "0190d3a1-7f3b-7c84-9f12-2b9c1a7e1f00"
+        '401':
+          $ref: '#/components/responses/AuthInvalid'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /v1/session/refresh:
+    post:
+      tags: [session]
+      operationId: sessionRefresh
+      summary: Verify the current ephemeral token and mint a fresh one.
+      description: |
+        Verifies `X-Ephemeral-Token` against the dual-secret window
+        (`GATEWAY_TOKEN_HMAC_SECRET` + optional `GATEWAY_TOKEN_HMAC_SECRET_PREVIOUS`),
+        checks the nonce bloom filter for replay (10-minute rolling window), and
+        mints a new envelope with a fresh `nonce` (same `session_id`, new
+        `server_time`). Rate-limit key classes: `bearer` + `session_id` (via
+        `X-Session-Id` header, CC-2) + `ip`. Spec US-1 AS-3/AS-4, US-6, US-8; FR-3.
+      security:
+        - gatewayBearer: []
+          ephemeralToken: []
+      parameters:
+        - $ref: '#/components/parameters/XSessionId'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+      responses:
+        '200':
+          description: Fresh token minted.
+          headers:
+            x-ratelimit-limit: { $ref: '#/components/headers/RateLimitLimit' }
+            x-ratelimit-remaining: { $ref: '#/components/headers/RateLimitRemaining' }
+            x-ratelimit-reset: { $ref: '#/components/headers/RateLimitReset' }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionEnvelope'
+        '401':
+          description: Auth failure — `auth_invalid` (bad bearer / bad token / expired) or `auth_replay` (nonce seen).
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/AuthInvalidError'
+                  - $ref: '#/components/schemas/AuthReplayError'
+              examples:
+                invalid:
+                  value: { error: "auth_invalid" }
+                replay:
+                  value: { error: "auth_replay" }
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /health:
+    get:
+      tags: [health]
+      operationId: healthCheap
+      summary: Fly-shaped liveness probe. No auth. No DB.
+      description: |
+        Returns `{ status: "ok" }` in ≤ 5 ms p95. Exempted from rate limiting via
+        per-route `{ config: { rateLimit: false } }`. Spec US-5 AS-1; FR-9; NFR-1.
+      security: []
+      responses:
+        '200':
+          description: Server up.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthCheap'
+              examples:
+                ok: { value: { status: "ok" } }
+
+  /health/deep:
+    get:
+      tags: [health]
+      operationId: healthDeep
+      summary: Ops-gated diagnostics — SQLite write-probe, nonce filter size, latency snapshot.
+      description: |
+        Auth via `OPS_BEARER` (separate secret distinct from `GATEWAY_BEARER` —
+        principle of least privilege). Subject to a generous ops budget rate
+        limit (60 req/min per IP). Probes `audit.sqlite` writability via
+        `BEGIN IMMEDIATE; ROLLBACK;`. Spec US-5 AS-2/AS-3; FR-10.
+      security:
+        - opsBearer: []
+      responses:
+        '200':
+          description: Diagnostics snapshot.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthDeep'
+              examples:
+                ok:
+                  value:
+                    status: "ok"
+                    uptime_s: 12345
+                    sqlite_writable: true
+                    nonce_filter_size: 42
+                    audit_write_failures_total: 0
+                    build_id: "abc123"
+                    latency_p50_ms:
+                      stt: null
+                      llm_ttft: null
+                      tts_first_audio: null
+                      end_to_end: 3.1
+                    latency_p95_ms:
+                      stt: null
+                      llm_ttft: null
+                      tts_first_audio: null
+                      end_to_end: 7.4
+        '401':
+          $ref: '#/components/responses/AuthInvalid'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+components:
+  securitySchemes:
+    gatewayBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque-shared-secret
+      description: |
+        Build-time-injected `GATEWAY_BEARER` (per-build random string in EAS env).
+        Constant-time compared on the server. Extractable from a rooted/jailbroken
+        device — see `architecture.md §7` F-M-06. The per-bearer rate cap
+        (FR-5) is the named compensating control.
+    opsBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque-shared-secret
+      description: |
+        Diagnostics-only `OPS_BEARER` (distinct from `GATEWAY_BEARER`). Required
+        for `GET /health/deep` only.
+    ephemeralToken:
+      type: apiKey
+      in: header
+      name: X-Ephemeral-Token
+      description: |
+        HMAC-SHA-256 token minted by `POST /v1/session/start`. Required on
+        `POST /v1/session/refresh` and (future) `POST /v1/turn`. Verified against
+        the dual-secret window when `GATEWAY_TOKEN_HMAC_SECRET_PREVIOUS` is set.
+
+  parameters:
+    XSessionId:
+      name: X-Session-Id
+      in: header
+      required: true
+      description: |
+        UUID v7 session identifier from the most recent `/v1/session/start`
+        response. Used as the rate-limit lookup key on `onRequest` (CC-2). The
+        authoritative truth source is the verified ephemeral-token claim, which
+        must match this header (preHandler check, mismatch → 401 `auth_invalid`).
+      schema:
+        type: string
+        format: uuid
+
+  headers:
+    RateLimitLimit:
+      description: |
+        Per-key request budget for the worst-class limiter that fired (e.g.,
+        `60` for the per-session 60-req/min bucket).
+      schema: { type: integer, minimum: 0 }
+    RateLimitRemaining:
+      description: Remaining requests in the active window for the worst-class limiter.
+      schema: { type: integer, minimum: 0 }
+    RateLimitReset:
+      description: Seconds until the active window resets.
+      schema: { type: integer, minimum: 0 }
+    RetryAfter:
+      description: |
+        Seconds the client should wait before retrying. Matches the
+        `retry_after_seconds` value in the 429 JSON body.
+      schema: { type: integer, minimum: 0 }
+
+  responses:
+    AuthInvalid:
+      description: Bearer (or ops-bearer / ephemeral token) missing, malformed, or wrong.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/AuthInvalidError'
+          examples:
+            missing: { value: { error: "auth_invalid" } }
+
+    RateLimited:
+      description: |
+        Threshold breached on at least one key class. The `Retry-After` header
+        is set; the JSON body carries `retry_after_seconds` (integer seconds, =
+        `Math.ceil(ttl_ms / 1000)`). On 429, the gateway voids the current
+        ephemeral token (the client must re-mint via `/v1/session/start`).
+      headers:
+        Retry-After: { $ref: '#/components/headers/RetryAfter' }
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/RateLimitError'
+          examples:
+            breach:
+              value:
+                refusal_reason: "rate_limit"
+                retry_after_seconds: 27
+
+  schemas:
+    SessionStartRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        client_caps:
+          type: object
+          additionalProperties: false
+          required: [cue_protocol_version]
+          properties:
+            cue_protocol_version:
+              type: string
+              enum: ["1"]
+              description: |
+                Mirrors `KidSafeRequest.client_caps.cue_protocol_version` (z.literal("1")).
+                Forward-compat gating mechanism for cue schema bumps.
+
+    SessionEnvelope:
+      type: object
+      additionalProperties: false
+      required: [ephemeral_token, ttl_seconds, server_time, session_id]
+      properties:
+        ephemeral_token:
+          type: string
+          description: |
+            Base64url-encoded `{payloadB64}.{macHex}` where `payloadB64` is the
+            zod-encoded `EphemeralTokenClaim` and `macHex` is the HMAC-SHA-256
+            of the payload under `GATEWAY_TOKEN_HMAC_SECRET`.
+          example: "eyJiZWFyZXJfaGFzaCI6Ii4uLiJ9.7d6a91...mac"
+        ttl_seconds:
+          type: integer
+          enum: [1800]
+          description: Fixed 30-minute TTL. Spec FR-2.
+        server_time:
+          type: string
+          format: date-time
+          description: ISO-8601 UTC instant at mint. Bound into the HMAC payload.
+        session_id:
+          type: string
+          format: uuid
+          description: UUID v7 generated at `/v1/session/start`; preserved across `/v1/session/refresh`.
+
+    HealthCheap:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: ["ok"]
+
+    HealthDeep:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - uptime_s
+        - sqlite_writable
+        - nonce_filter_size
+        - audit_write_failures_total
+        - build_id
+        - latency_p50_ms
+        - latency_p95_ms
+      properties:
+        status:
+          type: string
+          enum: ["ok", "degraded"]
+        uptime_s:
+          type: number
+          minimum: 0
+        sqlite_writable:
+          type: boolean
+        nonce_filter_size:
+          type: integer
+          minimum: 0
+        audit_write_failures_total:
+          type: integer
+          minimum: 0
+        build_id:
+          type: string
+          description: Set by tsup at build time; fallback `"dev"` in local dev.
+        latency_p50_ms:
+          $ref: '#/components/schemas/LatencyMarkers'
+        latency_p95_ms:
+          $ref: '#/components/schemas/LatencyMarkers'
+
+    LatencyMarkers:
+      type: object
+      additionalProperties: false
+      description: |
+        Four named markers. Absent markers are emitted as `null`, NEVER omitted,
+        to keep the schema stable downstream (spec NFR-6).
+      required: [stt, llm_ttft, tts_first_audio, end_to_end]
+      properties:
+        stt:               { type: [number, "null"], minimum: 0 }
+        llm_ttft:          { type: [number, "null"], minimum: 0 }
+        tts_first_audio:   { type: [number, "null"], minimum: 0 }
+        end_to_end:        { type: [number, "null"], minimum: 0 }
+
+    # --- Error envelopes ---
+
+    AuthInvalidError:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: string
+          enum: ["auth_invalid"]
+          description: |
+            Gateway-local enum value. NOT sourced from `RefusalReason`
+            (which is reserved for LLM-content refusal per architecture §6.2).
+            String literals for `error` are scoped to `auth.ts` + `routes/session.ts`;
+            the CC-7 source-scan only guards `refusal_reason` literals.
+        message:
+          type: string
+          description: Optional human-readable diagnostic — MUST NOT echo secrets.
+
+    AuthReplayError:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: string
+          enum: ["auth_replay"]
+          description: |
+            Nonce already in the bloom filter (≤ 10-minute window). Gateway-local
+            enum value (NOT `RefusalReason`); see `AuthInvalidError` for rationale.
+        message:
+          type: string
+          description: Optional human-readable diagnostic — MUST NOT echo secrets.
+
+    RateLimitError:
+      type: object
+      additionalProperties: false
+      required: [refusal_reason, retry_after_seconds]
+      properties:
+        refusal_reason:
+          type: string
+          enum: ["rate_limit"]
+          description: |
+            Sourced from `RefusalReason.rate_limit` (`imaginary-friend-shared-types`).
+            **This is the only `RefusalReason` value this feature emits on the wire.**
+            Handlers MUST import the enum — never inline this literal (CC-7).
+        retry_after_seconds:
+          type: integer
+          minimum: 0
+          description: |
+            `Math.ceil(ttl_ms / 1000)` from `@fastify/rate-limit`'s
+            `errorResponseBuilder` context. Mirrors the `Retry-After` HTTP header.

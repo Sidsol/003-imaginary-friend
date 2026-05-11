@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Nunito',sans-serif;background:linear-gradient(165deg,#b8eee4,#d8f0e8,#f8f0c4,#fce0b8);padding:28px;display:flex;flex-direction:column;gap:16px;}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.label{font-size:11px;font-weight:700;color:rgba(58,48,96,0.4);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;}
+</style></head><body>
+
+<div>
+  <div class="label">Wordmark</div>
+  <div style="display:inline-flex;align-items:center;gap:10px;background:rgba(255,255,255,0.75);border-radius:99px;padding:10px 20px;box-shadow:0 4px 16px rgba(58,48,96,0.1)">
+    <svg viewBox="0 0 200 220" width="32" height="35" fill="none" style="animation:float 3s ease-in-out infinite">
+      <defs><radialGradient id="wm1" cx="40%" cy="35%" r="65%"><stop offset="0%" stop-color="#FFBC8E"/><stop offset="100%" stop-color="#E8734A"/></radialGradient></defs>
+      <ellipse cx="100" cy="140" rx="72" ry="68" fill="url(#wm1)"/>
+      <path d="M100 72 Q96 52 104 40 Q108 32 106 24" stroke="#E8734A" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <circle cx="106" cy="22" r="7" fill="#FF9966"/>
+      <ellipse cx="68" cy="158" rx="12" ry="8" fill="rgba(255,120,80,0.35)"/>
+      <ellipse cx="132" cy="158" rx="12" ry="8" fill="rgba(255,120,80,0.35)"/>
+      <circle cx="84" cy="138" r="10" fill="#1a1a2e"/><circle cx="116" cy="138" r="10" fill="#1a1a2e"/>
+      <circle cx="87" cy="134" r="4" fill="white"/><circle cx="119" cy="134" r="4" fill="white"/>
+      <path d="M86 158 Q100 172 114 158" stroke="#1a1a2e" stroke-width="4" stroke-linecap="round" fill="none"/>
+    </svg>
+    <span style="font-size:20px;font-weight:900;color:#3a3060;letter-spacing:-0.5px">Imaginary Friend</span>
+  </div>
+</div>
+
+<div>
+  <div class="label">Wordmark — Dark Background</div>
+  <div style="display:inline-flex;align-items:center;gap:10px;background:#1a1a2e;border-radius:99px;padding:10px 20px">
+    <svg viewBox="0 0 200 220" width="32" height="35" fill="none" style="animation:float 3.4s ease-in-out infinite">
+      <defs><radialGradient id="wm2" cx="40%" cy="35%" r="65%"><stop offset="0%" stop-color="#FFBC8E"/><stop offset="100%" stop-color="#E8734A"/></radialGradient></defs>
+      <ellipse cx="100" cy="140" rx="72" ry="68" fill="url(#wm2)"/>
+      <path d="M100 72 Q96 52 104 40 Q108 32 106 24" stroke="#E8734A" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <circle cx="106" cy="22" r="7" fill="#FF9966"/>
+      <ellipse cx="68" cy="158" rx="12" ry="8" fill="rgba(255,120,80,0.35)"/>
+      <ellipse cx="132" cy="158" rx="12" ry="8" fill="rgba(255,120,80,0.35)"/>
+      <circle cx="84" cy="138" r="10" fill="#1a1a2e"/><circle cx="116" cy="138" r="10" fill="#1a1a2e"/>
+      <circle cx="87" cy="134" r="4" fill="white"/><circle cx="119" cy="134" r="4" fill="white"/>
+      <path d="M86 158 Q100 172 114 158" stroke="#1a1a2e" stroke-width="4" stroke-linecap="round" fill="none"/>
+    </svg>
+    <span style="font-size:20px;font-weight:900;color:white;letter-spacing:-0.5px">Imaginary Friend</span>
+  </div>
+</div>
+
+<div>
+  <div class="label">Wavy Background Overlay</div>
+  <div style="position:relative;height:80px;border-radius:18px;background:linear-gradient(165deg,#b8eee4,#d8f0e8,#f8f0c4,#fce0b8);overflow:hidden">
+    <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" viewBox="0 0 700 80" preserveAspectRatio="xMidYMid slice">
+      <path d="M-40 20 Q60 8 160 24 Q260 38 360 20 Q430 8 700 18" stroke="rgba(255,255,255,0.35)" stroke-width="2" fill="none"/>
+      <path d="M-40 36 Q60 22 160 38 Q260 54 360 36 Q430 22 700 34" stroke="rgba(255,255,255,0.25)" stroke-width="1.5" fill="none"/>
+      <path d="M-40 52 Q60 38 160 54 Q260 70 360 52 Q430 38 700 50" stroke="rgba(255,255,255,0.15)" stroke-width="1" fill="none"/>
+    </svg>
+    <div style="position:absolute;bottom:12px;left:16px;font-size:11px;font-weight:700;color:rgba(58,48,96,0.4);letter-spacing:1px">White wave lines at 15–35% opacity · 3 stacked curves · top + bottom of screen</div>
+  </div>
+</div>
+
+<div>
+  <div class="label">App Shell Color</div>
+  <div style="display:flex;gap:10px">
+    <div style="flex:1;height:44px;border-radius:12px;background:#1a1a2e;display:flex;align-items:center;justify-content:center"><span style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.5)">#1a1a2e · device shell</span></div>
+    <div style="flex:1;height:44px;border-radius:12px;background:linear-gradient(135deg,#6b7ef0,#4b5ed0);display:flex;align-items:center;justify-content:center"><span style="font-size:11px;font-weight:700;color:white">Primary CTA gradient</span></div>
+  </div>
+</div>
+
+</body></html>

@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Imaginary Friend</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script type="text/babel" src="ios-frame.jsx"></script>
+<script type="text/babel" src="companions.jsx"></script>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#1a1a2e; display:flex; align-items:center; justify-content:center; min-height:100vh; font-family:'Nunito',sans-serif; overflow:hidden; }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+@keyframes floatSlow { 0%,100%{transform:translateY(0) rotate(-2deg)} 50%{transform:translateY(-8px) rotate(2deg)} }
+@keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
+@keyframes ripple { 0%{transform:scale(0.8);opacity:0.8} 100%{transform:scale(2.2);opacity:0} }
+@keyframes waveIn { from{transform:translateY(30px);opacity:0} to{transform:translateY(0);opacity:1} }
+@keyframes slideUp { from{transform:translateY(60px);opacity:0} to{transform:translateY(0);opacity:1} }
+@keyframes slideLeft { from{transform:translateX(40px);opacity:0} to{transform:translateX(0);opacity:1} }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+@keyframes popIn { 0%{transform:scale(0.6);opacity:0} 80%{transform:scale(1.08)} 100%{transform:scale(1);opacity:1} }
+@keyframes talking { 0%,100%{transform:scaleY(1)} 25%{transform:scaleY(1.3)} 75%{transform:scaleY(0.7)} }
+@keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+@keyframes shimmer { 0%,100%{opacity:0.4} 50%{opacity:1} }
+</style>
+</head>
+<body>
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+/* ─── WAVY BACKGROUND DECORATIONS ─── */
+function WavyBg({ color = 'rgba(255,255,255,0.18)' }) {
+  return (
+    <svg style={{position:'absolute',inset:0,width:'100%',height:'100%',pointerEvents:'none'}} viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice">
+      <path d="M-40 120 Q60 80 160 130 Q260 180 360 120 Q430 80 480 110" stroke={color} strokeWidth="2" fill="none"/>
+      <path d="M-40 160 Q60 120 160 170 Q260 220 360 160 Q430 120 480 150" stroke={color} strokeWidth="1.5" fill="none"/>
+      <path d="M-40 200 Q60 160 160 210 Q260 260 360 200 Q430 160 480 190" stroke={color} strokeWidth="1" fill="none"/>
+      <path d="M-40 620 Q80 580 180 630 Q280 680 380 620 Q440 590 490 610" stroke={color} strokeWidth="2" fill="none"/>
+      <path d="M-40 660 Q80 620 180 670 Q280 720 380 660 Q440 630 490 650" stroke={color} strokeWidth="1.5" fill="none"/>
+      <path d="M-40 700 Q80 660 180 710 Q280 750 380 700 Q440 670 490 690" stroke={color} strokeWidth="1" fill="none"/>
+      <path d="M320 -20 Q360 80 310 180 Q260 280 330 380 Q380 440 340 520" stroke={color} strokeWidth="1.5" fill="none"/>
+      <path d="M350 -20 Q390 80 340 180 Q290 280 360 380 Q410 440 370 520" stroke={color} strokeWidth="1" fill="none"/>
+    </svg>
+  );
+}
+
+/* ─── SCREEN: SPLASH ─── */
+function SplashScreen({ onNext }) {
+  useEffect(() => { const t = setTimeout(onNext, 2200); return () => clearTimeout(t); }, []);
+  return (
+    <div style={{
+      position:'absolute', inset:0,
+      background:'linear-gradient(160deg, #b8eee4 0%, #d8f0e8 30%, #f8f0c8 65%, #fce0b8 100%)',
+      display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:20
+    }}>
+      <WavyBg/>
+      <div style={{animation:'popIn 0.7s cubic-bezier(0.34,1.56,0.64,1) both', display:'flex',flexDirection:'column',alignItems:'center',gap:12}}>
+        <div style={{width:100,height:100,animation:'float 3s ease-in-out infinite'}}>
+          <PipSVG/>
+        </div>
+        <div style={{fontFamily:'Nunito',fontWeight:900,fontSize:28,color:'#3a3060',letterSpacing:-0.5}}>Imaginary Friend</div>
+        <div style={{fontFamily:'Nunito',fontWeight:600,fontSize:14,color:'rgba(58,48,96,0.6)'}}>Your magical AI companion ✨</div>
+      </div>
+      <div style={{position:'absolute',bottom:60,display:'flex',gap:6}}>
+        {[0,1,2].map(i=><div key={i} style={{width:7,height:7,borderRadius:99,background:'rgba(58,48,96,0.25)',animation:`shimmer 1.4s ${i*0.3}s ease-in-out infinite`}}/>)}
+      </div>
+    </div>
+  );
+}
+
+/* ─── SCREEN: CHARACTER SELECT ─── */
+function CharacterSelectScreen({ onSelect }) {
+  const [idx, setIdx] = useState(2);
+  const [dragging, setDragging] = useState(false);
+  const [startX, setStartX] = useState(0);
+  const [dx, setDx] = useState(0);
+
+  const handlePointerDown = e => { setDragging(true); setStartX(e.clientX||e.touches?.[0]?.clientX||0); setDx(0); };
+  const handlePointerMove = e => {
+    if (!dragging) return;
+    const x = e.clientX||(e.touches?.[0]?.clientX||0);
+    setDx(x - startX);
+  };
+  const handlePointerUp = () => {
+    if (dragging) {
+      if (dx < -40 && idx < COMPANIONS.length-1) setIdx(i=>i+1);
+      if (dx > 40 && idx > 0) setIdx(i=>i-1);
+    }
+    setDragging(false); setDx(0);
+  };
+
+  const comp = COMPANIONS[idx];
+  const SVGComp = CompanionSVGs[comp.id];
+
+  return (
+    <div style={{
+      position:'absolute', inset:0,
+      background:'linear-gradient(165deg, #b8eee4 0%, #d8f0e8 28%, #f8f0c4 60%, #fce0b8 100%)',
+      display:'flex', flexDirection:'column', overflow:'hidden',
+      fontFamily:'Nunito'
+    }}
+      onMouseMove={handlePointerMove} onMouseUp={handlePointerUp} onMouseLeave={handlePointerUp}
+      onTouchMove={handlePointerMove} onTouchEnd={handlePointerUp}
+    >
+      <WavyBg/>
+
+      {/* header */}
+      <div style={{padding:'54px 24px 0', textAlign:'center', animation:'waveIn 0.5s both'}}>
+        <div style={{fontSize:12,fontWeight:700,color:'rgba(58,48,96,0.5)',letterSpacing:2,textTransform:'uppercase',marginBottom:6}}>Choose your companion</div>
+        <div style={{fontSize:24,fontWeight:900,color:'#3a3060'}}>Who's your friend?</div>
+      </div>
+
+      {/* carousel */}
+      <div style={{flex:1,display:'flex',alignItems:'center',justifyContent:'center',position:'relative',cursor:'grab'}}
+        onMouseDown={handlePointerDown} onTouchStart={handlePointerDown}>
+
+        {COMPANIONS.map((c, i) => {
+          const dist = i - idx;
+          const offset = dist * 200 + (dragging ? dx * 0.6 : 0);
+          const scale = dist === 0 ? 1 : 0.62;
+          const opacity = Math.abs(dist) > 1.5 ? 0 : dist === 0 ? 1 : 0.7;
+          const zIndex = dist === 0 ? 10 : 1;
+          const Svg = CompanionSVGs[c.id];
+          return (
+            <div key={c.id} onClick={()=>{ if(Math.abs(dist)===1) setIdx(i); }}
+              style={{
+                position:'absolute', width:200, height:220,
+                transform:`translateX(${offset}px) scale(${scale})`,
+                opacity, zIndex,
+                transition: dragging ? 'opacity 0.1s' : 'transform 0.38s cubic-bezier(0.34,1.3,0.64,1), opacity 0.3s',
+                animation: dist===0 ? 'float 3.2s ease-in-out infinite' : 'none',
+              }}>
+              <Svg/>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* name + personality */}
+      <div style={{textAlign:'center',paddingBottom:8,animation:'fadeIn 0.4s both'}}>
+        <div key={comp.id} style={{animation:'waveIn 0.35s both'}}>
+          <div style={{fontSize:26,fontWeight:900,color:'#3a3060'}}>{comp.name}</div>
+          <div style={{fontSize:13,fontWeight:600,color:'rgba(58,48,96,0.55)',marginTop:2}}>{comp.tagline}</div>
+        </div>
+      </div>
+
+      {/* dots */}
+      <div style={{display:'flex',gap:7,justifyContent:'center',padding:'10px 0 20px'}}>
+        {COMPANIONS.map((c,i) => (
+          <div key={c.id} onClick={()=>setIdx(i)} style={{
+            width: i===idx ? 20 : 7, height:7, borderRadius:99, cursor:'pointer',
+            background: i===idx ? '#5b6cf0' : 'rgba(58,48,96,0.2)',
+            transition:'all 0.3s cubic-bezier(0.34,1.3,0.64,1)'
+          }}/>
+        ))}
+      </div>
+
+      {/* buttons */}
+      <div style={{padding:'0 32px 48px', display:'flex', gap:12}}>
+        <button style={{flex:1,height:52,borderRadius:99,border:'2px solid rgba(58,48,96,0.15)',background:'rgba(255,255,255,0.6)',fontSize:16,fontWeight:700,color:'rgba(58,48,96,0.6)',cursor:'pointer',fontFamily:'Nunito'}}>
+          Cancel
+        </button>
+        <button onClick={()=>onSelect(comp)} style={{flex:2,height:52,borderRadius:99,border:'none',background:'linear-gradient(135deg,#6b7ef0,#4b5ed0)',fontSize:16,fontWeight:800,color:'white',cursor:'pointer',fontFamily:'Nunito',boxShadow:'0 8px 24px rgba(91,110,240,0.4)'}}>
+          Select {comp.name}!
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ─── SCREEN: NAME YOUR FRIEND ─── */
+function NameFriendScreen({ companion, onNext }) {
+  const [name, setName] = useState('');
+  const [focused, setFocused] = useState(false);
+  const SVGComp = CompanionSVGs[companion.id];
+  const valid = name.trim().length >= 2;
+
+  return (
+    <div style={{
+      position:'absolute', inset:0,
+      background:'linear-gradient(165deg, #b8eee4 0%, #d8f0e8 28%, #f8f0c4 60%, #fce0b8 100%)',
+      display:'flex', flexDirection:'column', alignItems:'center',
+      fontFamily:'Nunito', overflow:'hidden'
+    }}>
+      <WavyBg/>
+
+      <div style={{paddingTop:60, animation:'waveIn 0.5s both', textAlign:'center'}}>
+        <div style={{fontSize:12,fontWeight:700,color:'rgba(58,48,96,0.5)',letterSpacing:2,textTransform:'uppercase',marginBottom:6}}>Step 2 of 2</div>
+        <div style={{fontSize:24,fontWeight:900,color:'#3a3060'}}>Name your friend!</div>
+        <div style={{fontSize:13,fontWeight:600,color:'rgba(58,48,96,0.55)',marginTop:4}}>What should {companion.name} be called?</div>
+      </div>
+
+      <div style={{width:160,height:176,marginTop:24,animation:'float 3s ease-in-out infinite'}}>
+        <SVGComp/>
+      </div>
+
+      {/* speech bubble */}
+      <div style={{
+        background:'white', borderRadius:20, padding:'12px 20px', marginTop:8,
+        boxShadow:'0 4px 20px rgba(58,48,96,0.12)',
+        fontSize:14,fontWeight:700,color:'#3a3060',
+        position:'relative', animation:'popIn 0.5s 0.3s both',
+        maxWidth:220, textAlign:'center'
+      }}>
+        I can't wait to meet you! 🌟
+        <div style={{position:'absolute',bottom:-10,left:'50%',transform:'translateX(-50%)',width:0,height:0,borderLeft:'10px solid transparent',borderRight:'10px solid transparent',borderTop:'12px solid white'}}/>
+      </div>
+
+      {/* input */}
+      <div style={{width:'100%', padding:'32px 32px 0', animation:'slideUp 0.5s 0.2s both'}}>
+        <input
+          value={name} onChange={e=>setName(e.target.value)}
+          onFocus={()=>setFocused(true)} onBlur={()=>setFocused(false)}
+          placeholder="Give me a name..."
+          maxLength={18}
+          style={{
+            width:'100%', height:56, borderRadius:16, border:`2px solid ${focused?'#5b6cf0':'rgba(58,48,96,0.15)'}`,
+            background:'rgba(255,255,255,0.8)', fontSize:18, fontWeight:700, color:'#3a3060',
+            padding:'0 20px', outline:'none', fontFamily:'Nunito',
+            boxShadow: focused ? '0 0 0 4px rgba(91,110,240,0.15)':'none',
+            transition:'all 0.2s', textAlign:'center'
+          }}/>
+      </div>
+
+      <div style={{flex:1}}/>
+
+      <div style={{padding:'0 32px 48px', width:'100%', display:'flex', gap:12}}>
+        <button onClick={()=>onNext(name.trim()||companion.name)} disabled={!valid}
+          style={{flex:1,height:52,borderRadius:99,border:'none',
+            background: valid ? 'linear-gradient(135deg,#6b7ef0,#4b5ed0)' : 'rgba(58,48,96,0.15)',
+            fontSize:16,fontWeight:800,color: valid ? 'white' : 'rgba(58,48,96,0.4)',
+            cursor: valid?'pointer':'default', fontFamily:'Nunito',
+            boxShadow: valid ? '0 8px 24px rgba(91,110,240,0.4)':'none',
+            transition:'all 0.3s'}}>
+          Let's go! 🚀
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ─── ACTIVITY BUTTON ─── */
+function ActivityBtn({ icon, label, color, bg, onClick, delay=0 }) {
+  const [hover, setHover] = useState(false);
+  return (
+    <button onClick={onClick}
+      onMouseEnter={()=>setHover(true)} onMouseLeave={()=>setHover(false)}
+      style={{
+        flex:'1 1 calc(50% - 8px)', minWidth:0, padding:'16px 10px',
+        borderRadius:22, border:'none', background:bg,
+        display:'flex', flexDirection:'column', alignItems:'center', gap:6,
+        cursor:'pointer', fontFamily:'Nunito',
+        transform: hover ? 'scale(1.04) translateY(-2px)' : 'scale(1)',
+        boxShadow: hover ? `0 12px 28px ${color}55` : `0 4px 16px ${color}25`,
+        transition:'all 0.22s cubic-bezier(0.34,1.3,0.64,1)',
+        animation:`popIn 0.5s ${delay}s both`
+      }}>
+      <div style={{fontSize:30}}>{icon}</div>
+      <div style={{fontSize:13,fontWeight:800,color,textAlign:'center',lineHeight:1.2}}>{label}</div>
+    </button>
+  );
+}
+
+/* ─── SCREEN: HOME ─── */
+function HomeScreen({ companion, friendName, onActivity, onVoice }) {
+  const [timeOfDay] = useState(() => {
+    const h = new Date().getHours();
+    return h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening';
+  });
+  const SVGComp = CompanionSVGs[companion.id];
+  const [bounce, setBounce] = useState(false);
+
+  const greetings = { morning:'Good morning', afternoon:'Hey there', evening:'Good evening' };
+
+  return (
+    <div style={{
+      position:'absolute', inset:0,
+      background:'linear-gradient(165deg, #b8eee4 0%, #d8f0e8 28%, #f8f0c4 60%, #fce0b8 100%)',
+      display:'flex', flexDirection:'column', fontFamily:'Nunito', overflow:'hidden'
+    }}>
+      <WavyBg/>
+
+      {/* top bar */}
+      <div style={{padding:'52px 24px 0', display:'flex', justifyContent:'space-between', alignItems:'center'}}>
+        <div>
+          <div style={{fontSize:12,fontWeight:700,color:'rgba(58,48,96,0.5)',letterSpacing:1,textTransform:'uppercase'}}>{greetings[timeOfDay]}!</div>
+          <div style={{fontSize:22,fontWeight:900,color:'#3a3060',marginTop:2}}>Ready to play? ✨</div>
+        </div>
+        <div style={{width:40,height:40,borderRadius:99,background:'rgba(255,255,255,0.65)',display:'flex',alignItems:'center',justifyContent:'center',boxShadow:'0 2px 12px rgba(58,48,96,0.12)',fontSize:18}}>
+          🔔
+        </div>
+      </div>
+
+      {/* companion area */}
+      <div style={{flex:1, display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',position:'relative'}}>
+        {/* glow */}
+        <div style={{position:'absolute',width:200,height:200,borderRadius:'50%',background:`radial-gradient(circle, ${companion.color}30 0%, transparent 70%)`,filter:'blur(20px)'}}/>
+
+        <div onClick={()=>{setBounce(true);setTimeout(()=>setBounce(false),600);onVoice();}}
+          style={{width:190,height:210,cursor:'pointer',
+            animation: bounce ? 'pulse 0.3s ease-in-out' : 'float 3.2s ease-in-out infinite',
+            filter:'drop-shadow(0 20px 40px rgba(58,48,96,0.18))'
+          }}>
+          <SVGComp/>
+        </div>
+
+        {/* name chip */}
+        <div style={{
+          background:'rgba(255,255,255,0.75)',backdropFilter:'blur(8px)',
+          borderRadius:99, padding:'8px 20px',marginTop:8,
+          fontSize:15,fontWeight:800,color:'#3a3060',
+          boxShadow:'0 4px 16px rgba(58,48,96,0.1)'
+        }}>
+          {friendName} 💬
+        </div>
+
+        {/* tap hint */}
+        <div style={{fontSize:12,fontWeight:600,color:'rgba(58,48,96,0.4)',marginTop:10}}>
+          Tap {friendName} to talk!
+        </div>
+      </div>
+
+      {/* big mic button */}
+      <div style={{display:'flex',justifyContent:'center',paddingBottom:16}}>
+        <button onClick={onVoice} style={{
+          width:68,height:68,borderRadius:'50%',border:'none',
+          background:'linear-gradient(135deg,#6b7ef0,#4b5ed0)',
+          display:'flex',alignItems:'center',justifyContent:'center',fontSize:28,
+          cursor:'pointer',boxShadow:'0 8px 28px rgba(91,110,240,0.45)',
+          animation:'pulse 2.4s ease-in-out infinite'
+        }}>🎙️</button>
+      </div>
+
+      {/* activities */}
+      <div style={{padding:'0 20px 44px'}}>
+        <div style={{fontSize:13,fontWeight:700,color:'rgba(58,48,96,0.5)',letterSpacing:1,textTransform:'uppercase',marginBottom:12,paddingLeft:4}}>What do you want to do?</div>
+        <div style={{display:'flex',flexWrap:'wrap',gap:12}}>
+          <ActivityBtn icon="📖" label="Story Time" color="#9050e0" bg="linear-gradient(135deg,#efe0ff,#dfc8ff)" onClick={()=>onActivity('story')} delay={0}/>
+          <ActivityBtn icon="🔢" label="Math Time" color="#2090d0" bg="linear-gradient(135deg,#d8f0ff,#b8e0ff)" onClick={()=>onActivity('math')} delay={0.05}/>
+          <ActivityBtn icon="🔬" label="Learn Time" color="#20a060" bg="linear-gradient(135deg,#d0f8e8,#a8ecd0)" onClick={()=>onActivity('learn')} delay={0.1}/>
+          <ActivityBtn icon="🎮" label="Play Time" color="#e06020" bg="linear-gradient(135deg,#ffe8d0,#ffd0a8)" onClick={()=>onActivity('play')} delay={0.15}/>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── SCREEN: VOICE INTERACTION ─── */
+function VoiceScreen({ companion, friendName, onBack }) {
+  const [state, setState] = useState('idle'); // idle | listening | thinking | speaking
+  const [transcript, setTranscript] = useState('');
+  const [response, setResponse] = useState('');
+  const SVGComp = CompanionSVGs[companion.id];
+
+  const sampleResponses = [
+    `Ooh, that's a really cool question! 🌟 Did you know that stars are actually giant balls of fire way, way far away? Some are even bigger than our whole solar system!`,
+    `I love that idea! Let's make a story together. Once upon a time, in a land made of cotton candy clouds...`,
+    `You're so smart! 3 plus 4 equals 7! Can you count it on your fingers? 🖐️✌️`,
+    `Wow, tell me more! What's your favorite part about that?`,
+  ];
+
+  const handleTap = () => {
+    if (state === 'idle') {
+      setState('listening');
+      setTranscript('');
+      setTimeout(() => {
+        setTranscript('Why do stars twinkle?');
+        setState('thinking');
+        setTimeout(() => {
+          setState('speaking');
+          setResponse(sampleResponses[0]);
+        }, 1200);
+      }, 2200);
+    } else if (state === 'speaking') {
+      setState('idle');
+      setTranscript('');
+      setResponse('');
+    }
+  };
+
+  const bgColors = {
+    idle: 'linear-gradient(165deg, #b8eee4 0%, #d8f0e8 28%, #f8f0c4 60%, #fce0b8 100%)',
+    listening: 'linear-gradient(165deg, #c0d8ff 0%, #d0e4ff 30%, #e8d0ff 70%, #f0c8ff 100%)',
+    thinking: 'linear-gradient(165deg, #d0e8ff 0%, #c8d8f8 30%, #d8c8f0 70%, #ecc8f8 100%)',
+    speaking: 'linear-gradient(165deg, #b8f0e0 0%, #d0f0d8 30%, #e8f4b8 60%, #f0e8a0 100%)',
+  };
+
+  const stateLabel = { idle:'Tap to talk', listening:'Listening...', thinking:'Thinking...', speaking:'Speaking' };
+
+  return (
+    <div style={{
+      position:'absolute', inset:0,
+      background: bgColors[state],
+      display:'flex', flexDirection:'column', alignItems:'center',
+      fontFamily:'Nunito', overflow:'hidden', transition:'background 0.6s ease'
+    }}>
+      <WavyBg/>
+
+      {/* back */}
+      <div style={{position:'absolute',top:52,left:20,zIndex:10}}>
+        <button onClick={onBack} style={{width:38,height:38,borderRadius:99,border:'none',background:'rgba(255,255,255,0.6)',cursor:'pointer',fontSize:18,display:'flex',alignItems:'center',justifyContent:'center',boxShadow:'0 2px 10px rgba(58,48,96,0.1)'}}>←</button>
+      </div>
+
+      <div style={{paddingTop:56, textAlign:'center', animation:'waveIn 0.4s both'}}>
+        <div style={{fontSize:16,fontWeight:800,color:'#3a3060'}}>{friendName}</div>
+      </div>
+
+      {/* companion with aura rings */}
+      <div style={{flex:1, display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',position:'relative'}}>
+        {state === 'listening' && [1,2,3].map(i => (
+          <div key={i} style={{position:'absolute',width:200+i*60,height:200+i*60,borderRadius:'50%',
+            border:`2px solid rgba(91,110,240,${0.3-i*0.08})`,
+            animation:`ripple 1.6s ${i*0.4}s ease-out infinite`}}/>
+        ))}
+        {state === 'speaking' && [1,2].map(i => (
+          <div key={i} style={{position:'absolute',width:200+i*50,height:200+i*50,borderRadius:'50%',
+            border:`2px solid rgba(80,200,160,${0.35-i*0.1})`,
+            animation:`ripple 1.8s ${i*0.5}s ease-out infinite`}}/>
+        ))}
+
+        <div onClick={handleTap} style={{width:190,height:210,cursor:'pointer',
+          animation: state==='speaking' ? 'pulse 0.5s ease-in-out infinite' : 'float 3s ease-in-out infinite',
+          filter:'drop-shadow(0 20px 40px rgba(58,48,96,0.2))'
+        }}>
+          <SVGComp/>
+        </div>
+
+        {/* thinking dots */}
+        {state === 'thinking' && (
+          <div style={{display:'flex',gap:6,marginTop:12}}>
+            {[0,1,2].map(i=><div key={i} style={{width:10,height:10,borderRadius:'50%',background:'rgba(91,110,240,0.6)',animation:`shimmer 1s ${i*0.2}s ease-in-out infinite`}}/>)}
+          </div>
+        )}
+      </div>
+
+      {/* transcript + response */}
+      <div style={{width:'100%',padding:'0 24px',minHeight:100}}>
+        {transcript && (
+          <div style={{background:'rgba(255,255,255,0.7)',backdropFilter:'blur(12px)',borderRadius:16,padding:'12px 16px',marginBottom:10,animation:'slideUp 0.3s both'}}>
+            <div style={{fontSize:11,fontWeight:700,color:'rgba(58,48,96,0.4)',textTransform:'uppercase',letterSpacing:1,marginBottom:4}}>You said</div>
+            <div style={{fontSize:15,fontWeight:700,color:'#3a3060'}}>{transcript}</div>
+          </div>
+        )}
+        {response && (
+          <div style={{background:'rgba(255,255,255,0.85)',backdropFilter:'blur(12px)',borderRadius:16,padding:'12px 16px',animation:'slideUp 0.3s both',boxShadow:'0 4px 20px rgba(58,48,96,0.1)'}}>
+            <div style={{fontSize:11,fontWeight:700,color:'rgba(91,110,240,0.7)',textTransform:'uppercase',letterSpacing:1,marginBottom:4}}>{friendName} says</div>
+            <div style={{fontSize:14,fontWeight:600,color:'#3a3060',lineHeight:1.5}}>{response}</div>
+          </div>
+        )}
+      </div>
+
+      {/* mic button */}
+      <div style={{padding:'20px 32px 44px',width:'100%',display:'flex',flexDirection:'column',alignItems:'center',gap:8}}>
+        <div style={{fontSize:12,fontWeight:700,color:'rgba(58,48,96,0.45)'}}>{stateLabel[state]}</div>
+        <button onClick={handleTap} style={{
+          width:72,height:72,borderRadius:'50%',border:'none',
+          background: state==='listening' ? 'linear-gradient(135deg,#f06060,#c02020)' : state==='speaking' ? 'linear-gradient(135deg,#40c090,#208060)' : 'linear-gradient(135deg,#6b7ef0,#4b5ed0)',
+          display:'flex',alignItems:'center',justifyContent:'center',fontSize:30,
+          cursor:'pointer',
+          boxShadow: state==='listening' ? '0 8px 28px rgba(200,50,50,0.5)' : '0 8px 28px rgba(91,110,240,0.45)',
+          transition:'all 0.3s',
+          animation: state==='listening' ? 'pulse 0.8s ease-in-out infinite' : state==='idle' ? 'pulse 2.5s ease-in-out infinite' : 'none'
+        }}>
+          {state==='listening' ? '⏹️' : state==='speaking' ? '✓' : '🎙️'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ─── SCREEN: STORY TIME ─── */
+function StoryScreen({ companion, friendName, onBack }) {
+  const SVGComp = CompanionSVGs[companion.id];
+  const [page, setPage] = useState(0);
+  const storyPages = [
+    { text: `Once upon a time, in a land where clouds were made of cotton candy and rivers flowed with sparkling lemonade...`, emoji:'☁️' },
+    { text: `...there lived a little ${friendName} who loved to explore. One morning, they found a glowing treasure map!`, emoji:'🗺️' },
+    { text: `"This map leads to the Rainbow Forest," said the wise old owl. "But only the bravest can find it!"`, emoji:'🦉' },
+    { text: `${friendName} took a deep breath, packed some snacks, and set off on the greatest adventure ever! 🌈`, emoji:'🎒' },
+  ];
+
+  return (
+    <div style={{
+      position:'absolute', inset:0,
+      background:'linear-gradient(165deg, #efe0ff 0%, #e4d0fc 30%, #d8c8f8 60%, #f0d8ff 100%)',
+      display:'flex', flexDirection:'column', fontFamily:'Nunito', overflow:'hidden'
+    }}>
+      <WavyBg color="rgba(180,140,255,0.2)"/>
+
+      <div style={{position:'absolute',top:52,left:20,zIndex:10}}>
+        <button onClick={onBack} style={{width:38,height:38,borderRadius:99,border:'none',background:'rgba(255,255,255,0.6)',cursor:'pointer',fontSize:18,display:'flex',alignItems:'center',justifyContent:'center'}}>←</button>
+      </div>
+
+      <div style={{paddingTop:54,textAlign:'center',padding:'54px 24px 0'}}>
+        <div style={{fontSize:12,fontWeight:700,color:'rgba(140,80,220,0.6)',letterSpacing:2,textTransform:'uppercase'}}>📖 Story Time</div>
+        <div style={{fontSize:20,fontWeight:900,color:'#5020a0',marginTop:4}}>The Great Adventure</div>
+      </div>
+
+      <div style={{display:'flex',justifyContent:'center',paddingTop:16}}>
+        <div style={{width:130,height:144,animation:'float 3s ease-in-out infinite'}}>
+          <SVGComp/>
+        </div>
+      </div>
+
+      {/* story card */}
+      <div style={{margin:'12px 24px',flex:1,display:'flex',flexDirection:'column',gap:12}}>
+        <div key={page} style={{
+          background:'rgba(255,255,255,0.8)',backdropFilter:'blur(12px)',
+          borderRadius:24,padding:'24px',
+          boxShadow:'0 8px 32px rgba(140,80,220,0.15)',
+          animation:'slideLeft 0.4s cubic-bezier(0.34,1.2,0.64,1) both',
+          flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:12
+        }}>
+          <div style={{fontSize:48}}>{storyPages[page].emoji}</div>
+          <div style={{fontSize:15,fontWeight:600,color:'#3a3060',textAlign:'center',lineHeight:1.7}}>
+            {storyPages[page].text}
+          </div>
+        </div>
+
+        {/* page controls */}
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+          <button onClick={()=>setPage(p=>Math.max(0,p-1))} disabled={page===0}
+            style={{width:44,height:44,borderRadius:99,border:'none',background:page===0?'rgba(140,80,220,0.1)':'rgba(255,255,255,0.8)',cursor:page===0?'default':'pointer',fontSize:20,boxShadow:'0 2px 10px rgba(140,80,220,0.15)'}}>←</button>
+          <div style={{display:'flex',gap:6}}>
+            {storyPages.map((_,i)=><div key={i} style={{width:i===page?18:7,height:7,borderRadius:99,background:i===page?'#9050e0':'rgba(140,80,220,0.25)',transition:'all 0.3s'}}/>)}
+          </div>
+          <button onClick={()=>setPage(p=>Math.min(storyPages.length-1,p+1))} disabled={page===storyPages.length-1}
+            style={{width:44,height:44,borderRadius:99,border:'none',background:page===storyPages.length-1?'rgba(140,80,220,0.1)':'rgba(255,255,255,0.8)',cursor:page===storyPages.length-1?'default':'pointer',fontSize:20,boxShadow:'0 2px 10px rgba(140,80,220,0.15)'}}>→</button>
+        </div>
+      </div>
+
+      <div style={{padding:'8px 24px 44px',display:'flex',gap:10}}>
+        <button style={{flex:1,height:48,borderRadius:99,border:'none',background:'rgba(255,255,255,0.7)',fontSize:14,fontWeight:700,color:'#9050e0',cursor:'pointer',fontFamily:'Nunito'}}>
+          🎙️ Read to me
+        </button>
+        <button style={{flex:1,height:48,borderRadius:99,border:'none',background:'linear-gradient(135deg,#a060f0,#7030c0)',fontSize:14,fontWeight:700,color:'white',cursor:'pointer',fontFamily:'Nunito',boxShadow:'0 6px 20px rgba(140,80,220,0.4)'}}>
+          ✨ Our story
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ─── SCREEN: MATH TIME ─── */
+function MathScreen({ companion, friendName, onBack }) {
+  const SVGComp = CompanionSVGs[companion.id];
+  const problems = [
+    { q:'3 + 4 = ?', a:7, emojis:'🍎🍎🍎  +  🍎🍎🍎🍎' },
+    { q:'5 + 2 = ?', a:7, emojis:'⭐⭐⭐⭐⭐  +  ⭐⭐' },
+    { q:'2 × 3 = ?', a:6, emojis:'🌟🌟  ×  3' },
+  ];
+  const [pidx, setPidx] = useState(0);
+  const [selected, setSelected] = useState(null);
+  const [answered, setAnswered] = useState(false);
+  const prob = problems[pidx];
+  const options = [prob.a-1, prob.a, prob.a+1, prob.a+2].sort(()=>Math.random()-0.5);
+  const [opts] = useState(()=>Array.from({length:3},(_,i)=>[prob.a-1,prob.a,prob.a+1,prob.a+2].sort(()=>Math.random()-0.5)));
+
+  const choose = (val) => {
+    if (answered) return;
+    setSelected(val);
+    setAnswered(true);
+  };
+  const next = () => { setPidx(p=>(p+1)%problems.length); setSelected(null); setAnswered(false); };
+
+  const currentOpts = opts[pidx] || [prob.a-1,prob.a,prob.a+1,prob.a+2].sort(()=>Math.random()-0.5);
+
+  return (
+    <div style={{
+      position:'absolute', inset:0,
+      background:'linear-gradient(165deg, #d0eeff 0%, #c0e4ff 30%, #d0d8ff 60%, #e0ccff 100%)',
+      display:'flex', flexDirection:'column', fontFamily:'Nunito', overflow:'hidden'
+    }}>
+      <WavyBg color="rgba(100,160,255,0.2)"/>
+
+      <div style={{position:'absolute',top:52,left:20,zIndex:10}}>
+        <button onClick={onBack} style={{width:38,height:38,borderRadius:99,border:'none',background:'rgba(255,255,255,0.6)',cursor:'pointer',fontSize:18,display:'flex',alignItems:'center',justifyContent:'center'}}>←</button>
+      </div>
+
+      <div style={{paddingTop:54,textAlign:'center',padding:'54px 24px 0'}}>
+        <div style={{fontSize:12,fontWeight:700,color:'rgba(30,100,200,0.6)',letterSpacing:2,textTransform:'uppercase'}}>🔢 Math Time</div>
+        <div style={{fontSize:20,fontWeight:900,color:'#1040a0',marginTop:4}}>Let's count together!</div>
+      </div>
+
+      <div style={{display:'flex',justifyContent:'center',paddingTop:12}}>
+        <div style={{width:110,height:122,animation: answered&&selected===prob.a ? 'pulse 0.4s ease-in-out 3' : 'float 3s ease-in-out infinite'}}>
+          <SVGComp/>
+        </div>
+      </div>
+
+      {/* problem card */}
+      <div style={{margin:'12px 24px 8px',background:'rgba(255,255,255,0.85)',borderRadius:24,padding:'20px',boxShadow:'0 8px 32px rgba(30,100,200,0.12)'}}>
+        <div style={{fontSize:13,fontWeight:700,color:'rgba(30,100,200,0.5)',textAlign:'center',marginBottom:8}}>{prob.emojis}</div>
+        <div style={{fontSize:42,fontWeight:900,color:'#1040a0',textAlign:'center'}}>{prob.q}</div>
+      </div>
+
+      {/* options */}
+      <div style={{padding:'0 24px',display:'flex',gap:12,flexWrap:'wrap'}}>
+        {currentOpts.map((opt,i) => {
+          const isCorrect = opt === prob.a;
+          const isSelected = selected === opt;
+          let bg = 'rgba(255,255,255,0.75)';
+          let color = '#1040a0';
+          let shadow = '0 3px 12px rgba(30,100,200,0.1)';
+          if (answered && isSelected) {
+            bg = isCorrect ? 'linear-gradient(135deg,#60d090,#30a060)' : 'linear-gradient(135deg,#f07070,#d03030)';
+            color = 'white';
+            shadow = isCorrect ? '0 6px 20px rgba(60,180,100,0.5)' : '0 6px 20px rgba(200,50,50,0.4)';
+          } else if (answered && isCorrect) {
+            bg = 'linear-gradient(135deg,#60d090,#30a060)';
+            color = 'white';
+            shadow = '0 6px 20px rgba(60,180,100,0.5)';
+          }
+          return (
+            <button key={i} onClick={()=>choose(opt)} style={{
+              flex:'1 1 calc(50% - 6px)', height:60, borderRadius:18, border:'none',
+              background:bg, fontSize:26, fontWeight:900, color,
+              cursor: answered?'default':'pointer', fontFamily:'Nunito',
+              boxShadow:shadow, transition:'all 0.25s',
+              transform: isSelected&&answered ? 'scale(1.05)' : 'scale(1)'
+            }}>
+              {opt}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* feedback */}
+      {answered && (
+        <div style={{padding:'12px 24px',textAlign:'center',animation:'popIn 0.4s both'}}>
+          {selected===prob.a
+            ? <div style={{fontSize:18,fontWeight:800,color:'#30a060'}}>🎉 Amazing! That's right!</div>
+            : <div style={{fontSize:16,fontWeight:700,color:'#d03030'}}>Almost! The answer is <strong>{prob.a}</strong>. Try again!</div>}
+        </div>
+      )}
+
+      <div style={{flex:1}}/>
+
+      {answered && (
+        <div style={{padding:'0 24px 44px',animation:'slideUp 0.4s both'}}>
+          <button onClick={next} style={{width:'100%',height:52,borderRadius:99,border:'none',background:'linear-gradient(135deg,#4090e0,#2060c0)',fontSize:16,fontWeight:800,color:'white',cursor:'pointer',fontFamily:'Nunito',boxShadow:'0 8px 24px rgba(30,100,200,0.4)'}}>
+            Next question →
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ─── MAIN APP ─── */
+function App() {
+  const [screen, setScreen] = useState('splash');
+  const [companion, setCompanion] = useState(null);
+  const [friendName, setFriendName] = useState('');
+  const [activity, setActivity] = useState(null);
+
+  const selectCompanion = (comp) => { setCompanion(comp); setScreen('name'); };
+  const setName = (name) => { setFriendName(name); setScreen('home'); };
+  const goActivity = (act) => { setActivity(act); setScreen('activity'); };
+
+  return (
+    <div style={{width:'100%',height:'100%',position:'relative',overflow:'hidden'}}>
+      {screen==='splash' && <SplashScreen onNext={()=>setScreen('select')}/>}
+      {screen==='select' && <CharacterSelectScreen onSelect={selectCompanion}/>}
+      {screen==='name' && companion && <NameFriendScreen companion={companion} onNext={setName}/>}
+      {screen==='home' && companion && <HomeScreen companion={companion} friendName={friendName||companion.name} onActivity={goActivity} onVoice={()=>setScreen('voice')}/>}
+      {screen==='voice' && companion && <VoiceScreen companion={companion} friendName={friendName||companion.name} onBack={()=>setScreen('home')}/>}
+      {screen==='activity' && activity==='story' && companion && <StoryScreen companion={companion} friendName={friendName||companion.name} onBack={()=>setScreen('home')}/>}
+      {screen==='activity' && activity==='math' && companion && <MathScreen companion={companion} friendName={friendName||companion.name} onBack={()=>setScreen('home')}/>}
+    </div>
+  );
+}
+
+/* ─── WRAP IN iOS FRAME ─── */
+function Root() {
+  return (
+    <div style={{display:'flex',alignItems:'center',justifyContent:'center',minHeight:'100vh',background:'#111120',padding:20}}>
+      <IOSDevice>
+        <App/>
+      </IOSDevice>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<Root/>);
+</script>
+<div id="root"></div>
+</body>
+</html>

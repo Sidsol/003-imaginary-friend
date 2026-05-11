@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Nunito',sans-serif;background:linear-gradient(165deg,#b8eee4,#d8f0e8,#f8f0c4,#fce0b8);padding:24px;display:flex;flex-direction:column;gap:14px;}
+.label{font-size:11px;font-weight:700;color:rgba(58,48,96,0.4);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px;}
+</style></head><body>
+
+<div>
+  <div class="label">Text Input — Default</div>
+  <input placeholder="Give me a name..." style="width:100%;height:56px;border-radius:16px;border:2px solid rgba(58,48,96,0.15);background:rgba(255,255,255,0.8);font-size:18px;font-weight:700;color:#3a3060;padding:0 20px;outline:none;font-family:'Nunito';text-align:center"/>
+</div>
+
+<div>
+  <div class="label">Text Input — Focused</div>
+  <input placeholder="Give me a name..." style="width:100%;height:56px;border-radius:16px;border:2px solid #5b6cf0;background:rgba(255,255,255,0.8);font-size:18px;font-weight:700;color:#3a3060;padding:0 20px;outline:none;font-family:'Nunito';text-align:center;box-shadow:0 0 0 4px rgba(91,110,240,0.15)"/>
+</div>
+
+<div>
+  <div class="label">Speech Bubble</div>
+  <div style="position:relative;display:inline-block">
+    <div style="background:white;border-radius:20px;padding:12px 20px;box-shadow:0 4px 20px rgba(58,48,96,0.12);font-size:14px;font-weight:700;color:#3a3060;max-width:240px">
+      I can't wait to meet you! 🌟
+    </div>
+    <div style="position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-top:12px solid white"></div>
+  </div>
+</div>
+
+<div>
+  <div class="label">AI Response Card</div>
+  <div style="background:rgba(255,255,255,0.85);border-radius:16px;padding:14px 18px;box-shadow:0 4px 20px rgba(58,48,96,0.1)">
+    <div style="font-size:11px;font-weight:700;color:rgba(91,110,240,0.7);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px">Pip says</div>
+    <div style="font-size:14px;font-weight:600;color:#3a3060;line-height:1.5">Did you know that stars are actually giant balls of fire way, way far away? ⭐</div>
+  </div>
+</div>
+
+<div>
+  <div class="label">Name Chip</div>
+  <div style="display:inline-flex">
+    <div style="background:rgba(255,255,255,0.75);backdrop-filter:blur(8px);border-radius:99px;padding:8px 20px;font-size:15px;font-weight:800;color:#3a3060;box-shadow:0 4px 16px rgba(58,48,96,0.1)">
+      Pip 💬
+    </div>
+  </div>
+</div>
+
+<div>
+  <div class="label">Progress Dots</div>
+  <div style="display:flex;gap:7px;align-items:center">
+    <div style="width:20px;height:7px;border-radius:99px;background:#5b6ef0"></div>
+    <div style="width:7px;height:7px;border-radius:99px;background:rgba(58,48,96,0.2)"></div>
+    <div style="width:7px;height:7px;border-radius:99px;background:rgba(58,48,96,0.2)"></div>
+    <div style="width:7px;height:7px;border-radius:99px;background:rgba(58,48,96,0.2)"></div>
+    <div style="width:7px;height:7px;border-radius:99px;background:rgba(58,48,96,0.2)"></div>
+  </div>
+</div>
+
+</body></html>

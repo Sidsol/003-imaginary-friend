@@ -1,0 +1,29 @@
+gates:
+  intent:
+    status: passed
+    reviewer: spec-review+code-review
+    mode: autopilot
+    findings_count: { high: 3, medium: 3, low: 4 }
+    high_resolution: "All 3 high findings (SR-001 audit-row kind/key_class columns, SR-002 transcript-byte log-grep gate, SR-003 widened AP-12 allowlist) resolved by in-place intent.md amendments per SUBAGENTS.md §8 retry-once rule. Medium/low findings recorded in intent §Reviewer Findings."
+    timestamp: 2026-05-10T12:00:00Z
+  plan:
+    status: passed
+    reviewer: spec-review+code-review
+    mode: autopilot
+    findings_count: { critical: 1, blocker: 1, major: 7, medium: 1, minor: 2 }
+    high_resolution: |
+      All 12 plan-phase reviewer findings resolved by surgical in-place edits to intent.md, plan.md, tasks.md, contracts/session-api.yaml per SUBAGENTS.md §8 retry-once rule. Touch zone NOT extended — packages/shared-types/ is untouched.
+        - CR-PLAN-CRIT-1 (RefusalReason↔contract mismatch): CC-7 amended; 401 wire envelopes now use gateway-local `error` field (`auth_invalid` | `auth_replay`); 429 keeps `refusal_reason: rate_limit` from RefusalReason (the only enum value this feature emits on the wire). contracts/session-api.yaml updated: AuthInvalidError and AuthReplayError now use `error` field; RateLimitError unchanged. CC-7 source-scan test (T-S5-14) scoped to `refusal_reason` literals only.
+        - SR-PLAN-F-1 (BLOCKER, missing CC-7 source-scan): added T-S5-14 refusal-reason-source.test.ts (TS compiler API AST walk).
+        - SR-PLAN-F-2 (MAJOR, 30-day bearer cap untested): added T-S5-15 rate-limit-bearer-30d.test.ts (vitest fake timers, 5001 reqs).
+        - SR-PLAN-F-3 (MAJOR, env-override caps untested): added T-S5-16 rate-limit-env-override.test.ts (spec NFR-9).
+        - SR-PLAN-F-4 (MAJOR, retention untested): added T-S2-10 audit-retention.test.ts (30d cutoff, investigation_hold preserved, incremental_vacuum shrinks file).
+        - SR-PLAN-F-5 (MAJOR, best-effort audit untested): added T-S2-11 audit-write-failure-best-effort.test.ts (NFR-5).
+        - SR-PLAN-F-6 (MAJOR, latency-line shape untested): added T-S2-12 latency-log-line.test.ts (NFR-6 — null not omitted).
+        - SR-PLAN-F-7 (MAJOR, production-mismatch warn untested): added T-S6-09 boot-log-production-mismatch.test.ts (NFR-4).
+        - SR-PLAN-F-8 (MAJOR, retention default wrong): plan.md S2 + T-S2-05 fixed `pruneOlderThan(db, days=14)` → `days=30` (spec authoritative).
+        - SR-PLAN-F-9 (MINOR, health-cheap rate-limit-exempt untested): added T-S1-16 health-cheap-no-ratelimit.test.ts.
+        - SR-PLAN-F-10 (MINOR, T-S2-01 column list incomplete): expanded T-S2-01 description with all 10 §6.2 columns.
+        - CR-PLAN-MED-1 (MEDIUM, better-sqlite3 API): added explicit note to plan.md §S2 + T-S2-05 — use `db.pragma('incremental_vacuum')`, never `db.incremental_vacuum()` (no such method).
+      Net effect: task_count 65 → 73 (+8 new tasks; +7 P1, +1 P2). Estimation summary and parallel-pair tables updated accordingly.
+    timestamp: 2026-05-11T09:00:00Z

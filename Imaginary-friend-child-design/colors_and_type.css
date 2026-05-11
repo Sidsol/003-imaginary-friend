@@ -1,0 +1,170 @@
+/* ============================================================
+   IMAGINARY FRIEND — Design Tokens
+   All CSS custom properties for the design system
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
+:root {
+
+  /* ── BRAND GRADIENTS ─────────────────────────────────────── */
+  --gradient-bg:          linear-gradient(165deg, #b8eee4 0%, #d8f0e8 28%, #f8f0c4 60%, #fce0b8 100%);
+  --gradient-bg-voice:    linear-gradient(165deg, #c0d8ff 0%, #d0e4ff 30%, #e8d0ff 70%, #f0c8ff 100%);
+  --gradient-bg-speaking: linear-gradient(165deg, #b8f0e0 0%, #d0f0d8 30%, #e8f4b8 60%, #f0e8a0 100%);
+  --gradient-bg-story:    linear-gradient(165deg, #efe0ff 0%, #e4d0fc 30%, #d8c8f8 60%, #f0d8ff 100%);
+  --gradient-bg-math:     linear-gradient(165deg, #d0eeff 0%, #c0e4ff 30%, #d0d8ff 60%, #e0ccff 100%);
+  --gradient-primary:     linear-gradient(135deg, #6b7ef0, #4b5ed0);
+  --gradient-success:     linear-gradient(135deg, #60d090, #30a060);
+  --gradient-error:       linear-gradient(135deg, #f07070, #d03030);
+
+  /* ── BASE COLORS ─────────────────────────────────────────── */
+  --color-ink:            #3a3060;    /* primary text — warm deep indigo */
+  --color-ink-secondary:  rgba(58, 48, 96, 0.6);
+  --color-ink-tertiary:   rgba(58, 48, 96, 0.4);
+  --color-ink-disabled:   rgba(58, 48, 96, 0.25);
+
+  --color-surface:        rgba(255, 255, 255, 0.80); /* frosted glass card */
+  --color-surface-strong: rgba(255, 255, 255, 0.92);
+  --color-surface-subtle: rgba(255, 255, 255, 0.55);
+
+  --color-bg-app:         #1a1a2e;    /* outer shell / device bg */
+
+  /* ── ACCENT ──────────────────────────────────────────────── */
+  --color-accent:         #5b6ef0;
+  --color-accent-dark:    #4b5ed0;
+  --color-accent-glow:    rgba(91, 110, 240, 0.40);
+
+  /* ── SEMANTIC ────────────────────────────────────────────── */
+  --color-success:        #30a060;
+  --color-success-bg:     linear-gradient(135deg, #d0f8e8, #a8ecd0);
+  --color-error:          #d03030;
+  --color-error-bg:       linear-gradient(135deg, #ffe0e0, #ffc0c0);
+  --color-warning:        #e08020;
+
+  /* ── COMPANION COLORS ────────────────────────────────────── */
+  --companion-pip:        #F4956A;
+  --companion-pip-bg:     linear-gradient(160deg, #fde2c8, #f9c5a0);
+  --companion-pip-glow:   rgba(244, 149, 106, 0.35);
+
+  --companion-mochi:      #E8C4D8;
+  --companion-mochi-bg:   linear-gradient(160deg, #fce8f3, #f0d0e8);
+  --companion-mochi-glow: rgba(232, 196, 216, 0.45);
+
+  --companion-violet:     #B8A0E0;
+  --companion-violet-bg:  linear-gradient(160deg, #e8e0f8, #d0c0f0);
+  --companion-violet-glow:rgba(184, 160, 224, 0.45);
+
+  --companion-sunny:      #F5D06A;
+  --companion-sunny-bg:   linear-gradient(160deg, #fdf5cc, #f8e89a);
+  --companion-sunny-glow: rgba(245, 208, 106, 0.45);
+
+  --companion-minty:      #7EDAD0;
+  --companion-minty-bg:   linear-gradient(160deg, #d0f5f0, #a8e8e0);
+  --companion-minty-glow: rgba(126, 218, 208, 0.45);
+
+  /* ── ACTIVITY COLORS ─────────────────────────────────────── */
+  --activity-story-color:   #9050e0;
+  --activity-story-bg:      linear-gradient(135deg, #efe0ff, #dfc8ff);
+  --activity-math-color:    #2090d0;
+  --activity-math-bg:       linear-gradient(135deg, #d8f0ff, #b8e0ff);
+  --activity-learn-color:   #20a060;
+  --activity-learn-bg:      linear-gradient(135deg, #d0f8e8, #a8ecd0);
+  --activity-play-color:    #e06020;
+  --activity-play-bg:       linear-gradient(135deg, #ffe8d0, #ffd0a8);
+
+  /* ── TYPOGRAPHY ──────────────────────────────────────────── */
+  --font-family:            'Nunito', sans-serif;
+
+  --font-weight-regular:    400;
+  --font-weight-semibold:   600;
+  --font-weight-bold:       700;
+  --font-weight-extrabold:  800;
+  --font-weight-black:      900;
+
+  /* Scale */
+  --text-micro:             12px;   /* uppercase labels, category tags */
+  --text-small:             13px;   /* secondary body, hints */
+  --text-body:              14px;   /* story text, responses */
+  --text-base:              15px;   /* chips, companion name */
+  --text-button:            16px;   /* button labels */
+  --text-input:             18px;   /* input fields */
+  --text-heading-sm:        20px;   /* screen headings */
+  --text-heading:           22px;   /* main screen titles */
+  --text-heading-lg:        24px;   /* section heroes */
+  --text-display:           26px;   /* character name display */
+  --text-hero:              28px;   /* splash/wordmark */
+  --text-number:            42px;   /* math problem display */
+
+  /* Semantic type roles */
+  --type-hero:              900 var(--text-hero) / 1.1 var(--font-family);
+  --type-display:           900 var(--text-display) / 1.1 var(--font-family);
+  --type-heading:           900 var(--text-heading) / 1.2 var(--font-family);
+  --type-heading-sm:        900 var(--text-heading-sm) / 1.2 var(--font-family);
+  --type-button:            800 var(--text-button) / 1.0 var(--font-family);
+  --type-button-sm:         700 var(--text-button) / 1.0 var(--font-family);
+  --type-body:              600 var(--text-body) / 1.6 var(--font-family);
+  --type-label:             700 var(--text-small) / 1.2 var(--font-family);
+  --type-micro:             700 var(--text-micro) / 1.0 var(--font-family);
+
+  /* ── SPACING ─────────────────────────────────────────────── */
+  --space-1:   4px;
+  --space-2:   8px;
+  --space-3:   12px;
+  --space-4:   16px;
+  --space-5:   20px;
+  --space-6:   24px;
+  --space-7:   28px;
+  --space-8:   32px;
+  --space-10:  40px;
+  --space-11:  44px;   /* safe-area bottom */
+  --space-13:  52px;   /* safe-area top */
+  --space-16:  64px;
+
+  /* ── BORDER RADIUS ───────────────────────────────────────── */
+  --radius-sm:   8px;
+  --radius-md:   12px;
+  --radius-input:16px;
+  --radius-card: 22px;
+  --radius-card-lg: 24px;
+  --radius-pill: 99px;
+
+  /* ── SHADOWS ─────────────────────────────────────────────── */
+  --shadow-card:       0 8px 32px rgba(58, 48, 96, 0.12);
+  --shadow-card-hover: 0 12px 28px rgba(58, 48, 96, 0.20);
+  --shadow-btn:        0 8px 24px rgba(91, 110, 240, 0.40);
+  --shadow-btn-hover:  0 10px 28px rgba(91, 110, 240, 0.55);
+  --shadow-sm:         0 2px 10px rgba(58, 48, 96, 0.10);
+  --shadow-icon-btn:   0 4px 16px rgba(58, 48, 96, 0.10);
+
+  /* ── BLUR ────────────────────────────────────────────────── */
+  --blur-card:   blur(8px);
+  --blur-strong: blur(12px);
+
+  /* ── TRANSITIONS ─────────────────────────────────────────── */
+  --ease-spring:   cubic-bezier(0.34, 1.30, 0.64, 1);
+  --ease-pop:      cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-standard: ease-in-out;
+  --duration-fast: 0.2s;
+  --duration-base: 0.3s;
+  --duration-slow: 0.5s;
+
+  /* ── ANIMATION DURATIONS ─────────────────────────────────── */
+  --anim-float:    3.2s;
+  --anim-pulse:    2.4s;
+  --anim-shimmer:  1.4s;
+  --anim-ripple:   1.6s;
+}
+
+/* ── GLOBAL RESETS ───────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-family); color: var(--color-ink); -webkit-font-smoothing: antialiased; }
+
+/* ── KEYFRAMES ───────────────────────────────────────────── */
+@keyframes if-float    { 0%,100%{transform:translateY(0)}        50%{transform:translateY(-12px)} }
+@keyframes if-pulse    { 0%,100%{transform:scale(1)}             50%{transform:scale(1.06)} }
+@keyframes if-popIn    { 0%{transform:scale(0.6);opacity:0}      80%{transform:scale(1.08)} 100%{transform:scale(1);opacity:1} }
+@keyframes if-waveIn   { from{transform:translateY(30px);opacity:0}  to{transform:translateY(0);opacity:1} }
+@keyframes if-slideUp  { from{transform:translateY(60px);opacity:0}  to{transform:translateY(0);opacity:1} }
+@keyframes if-ripple   { 0%{transform:scale(0.8);opacity:0.8}    100%{transform:scale(2.2);opacity:0} }
+@keyframes if-shimmer  { 0%,100%{opacity:0.4}                    50%{opacity:1} }
+@keyframes if-fadeIn   { from{opacity:0}                         to{opacity:1} }

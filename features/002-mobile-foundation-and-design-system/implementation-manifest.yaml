@@ -1,0 +1,220 @@
+feature: 002-mobile-foundation-and-design-system
+project: 003-imaginary-friend
+wave: W1  # parallel with feature 003 (apps/gateway)
+ready: true
+mode_recommendation: autopilot_fleet  # outline declares S4 ‖ S5 as fleet-eligible (Wave 2)
+fleet_eligible_slices: [S4, S5]
+
+monorepo:
+  path: D:\Repos\imaginary-friend
+  touch_zone:
+    - apps/mobile/**
+    - turbo.json
+    - package.json   # root — verify turbo delegation only; no script changes expected
+    - .github/workflows/mobile-ci.yml
+  forbidden_zones:
+    - apps/gateway/**       # owned by concurrent feature 003
+    - packages/shared-types/**  # locked from feature 001 (only consumed as workspace:* dep, never modified)
+  worktree_strategy: per_slice_optional
+  # Use git-worktree only if a slice runs concurrently with another wave's slice in apps/mobile.
+  # S4 ‖ S5 share gallery.tsx in principle; mitigation is GalleryPrimitivesSection /
+  # GalleryCompanionsSection component split so the file conflict is resolved at merge time,
+  # not via worktree isolation. Intra-feature slices (S1→S2→S3→S6→S7) run on main directly.
+
+artifacts:
+  spec: D:\Repos\crispy-docs\projects\003-imaginary-friend\features\002-mobile-foundation-and-design-system\spec.md
+  research: D:\Repos\crispy-docs\projects\003-imaginary-friend\features\002-mobile-foundation-and-design-system\research.md
+  intent: D:\Repos\crispy-docs\projects\003-imaginary-friend\features\002-mobile-foundation-and-design-system\intent.md
+  outline: D:\Repos\crispy-docs\projects\003-imaginary-friend\features\002-mobile-foundation-and-design-system\outline.md
+  plan: D:\Repos\crispy-docs\projects\003-imaginary-friend\features\002-mobile-foundation-and-design-system\plan.md
+  tasks: D:\Repos\crispy-docs\projects\003-imaginary-friend\features\002-mobile-foundation-and-design-system\tasks.md
+  checklist: D:\Repos\crispy-docs\projects\003-imaginary-friend\features\002-mobile-foundation-and-design-system\checklist.md
+  review_gates: D:\Repos\crispy-docs\projects\003-imaginary-friend\features\002-mobile-foundation-and-design-system\review-gates.yaml
+
+slices:
+  - id: S1
+    title: Monorepo Wiring
+    depends_on: []
+    fleet_eligible: false
+    files_to_touch:
+      - apps/mobile/metro.config.js          # create — extends expo/metro-config; watchFolders monorepo root
+      - apps/mobile/babel.config.js          # create — babel-preset-expo only (no Reanimated plugin for v4+NewArch)
+      - apps/mobile/package.json             # modify — main→expo-router/entry; add imaginary-friend-shared-types dep; add lint/test stubs
+      - apps/mobile/app.json                 # modify — add scheme:imaginaryfriend; userInterfaceStyle→automatic
+      - turbo.json                           # modify — add dep-allowlist task shell
+    checkpoint: "`pnpm turbo run typecheck --filter=imaginary-friend-mobile` exits 0 after shared-types probe import; probe deleted."
+    review_required: true
+
+  - id: S2
+    title: Restyle Theme + Tokens
+    depends_on: [S1]
+    fleet_eligible: false
+    files_to_touch:
+      - apps/mobile/src/theme/palettes.ts    # create — companionPalettes const; *Palette aliases; activityColors; surfaceColors; textColors; WCAG comments
+      - apps/mobile/src/theme/theme.ts       # create — createTheme (flat colors only); theme; darkTheme; Theme type; motion const
+      - apps/mobile/src/theme/index.ts       # create — barrel: Theme, theme, darkTheme, motion, companionPalettes, CompanionKey, *Palette
+    checkpoint: "`pnpm --filter imaginary-friend-mobile typecheck` exits 0; motion.floatDuration===3200 spot-check passes."
+    review_required: true
+
+  - id: S3
+    title: Fonts, ThemeProvider & expo-router Skeleton
+    depends_on: [S2]
+    fleet_eligible: false
+    files_to_touch:
+      - apps/mobile/app/_layout.tsx          # create — SplashScreen.hideAsync from 'expo'; useFonts; font-load guard; GestureHandlerRootView→SafeAreaProvider→ThemeProvider→Stack
+      - apps/mobile/src/components/Text.tsx  # create — createText(theme) wrapper; maxFontSizeMultiplier=1.5; allowFontScaling NOT false
+      - apps/mobile/app/(root)/index.tsx     # create — minimal stub (expanded in S4 + S6)
+      - apps/mobile/app/(root)/gallery.tsx   # create — minimal stub (expanded in S4 + S5)
+    checkpoint: "`npx expo start --web` renders 'Home' in Nunito without crash; `/gallery` reachable; typecheck exits 0."
+    review_required: true
+
+  - id: S4
+    title: "Primitives: GradientBackground + FrostedCard"
+    depends_on: [S3]
+    fleet_eligible: true   # parallel with S5 — disjoint file ownership except gallery.tsx (mitigated)
+    files_to_touch:
+      - apps/mobile/src/components/primitives/GradientBackground.tsx   # create — LinearGradient; ActivityTint union; useSafeAreaInsets
+      - apps/mobile/src/components/primitives/ContentClamp.tsx         # create — maxWidth:480 centering primitive (NF-5)
+      - apps/mobile/src/components/primitives/FrostedCard.tsx          # create — BlurView intensity; Restyle Box borderRadius/backgroundColor
+      - apps/mobile/src/components/primitives/index.ts                 # create — barrel: GradientBackground, FrostedCard, ContentClamp
+      - apps/mobile/src/components/GalleryPrimitivesSection.tsx        # create — gallery section component (fleet conflict mitigation)
+      - apps/mobile/app/(root)/gallery.tsx                             # modify — import GalleryPrimitivesSection (S4 owns first gallery expansion)
+      - apps/mobile/app/(root)/index.tsx                               # modify — GradientBackground + ContentClamp + FrostedCard placeholder
+    checkpoint: "Gallery shows GradientBackground full-screen + FrostedCard frosted surface on iOS/Android; typecheck exits 0."
+    review_required: true
+
+  - id: S5
+    title: "Companion SVGs: Pip, Mochi, Violet, Sunny, Minty"
+    depends_on: [S3]
+    fleet_eligible: true   # parallel with S4 — disjoint file ownership except gallery.tsx (mitigated)
+    files_to_touch:
+      - apps/mobile/src/components/companions/Pip.tsx     # create — PipSvg default + PipPalette named export; companionPalettes.pip
+      - apps/mobile/src/components/companions/Mochi.tsx   # create — MochiSvg + MochiPalette
+      - apps/mobile/src/components/companions/Violet.tsx  # create — VioletSvg + VioletPalette
+      - apps/mobile/src/components/companions/Sunny.tsx   # create — SunnySvg + SunnyPalette
+      - apps/mobile/src/components/companions/Minty.tsx   # create — MintySvg + MintyPalette
+      - apps/mobile/src/components/companions/index.ts    # create — barrel: 5 defaults + 5 *Palette named exports
+      - apps/mobile/src/components/GalleryCompanionsSection.tsx  # create — all 5 companions × 2 sizes + activity pill badges
+      - apps/mobile/app/(root)/gallery.tsx                # modify — import GalleryCompanionsSection (whichever of S4/S5 merges second assembles both sections)
+    checkpoint: "Gallery shows 5 companion SVGs with visually distinct primary fills at size 120 and 60; typecheck exits 0."
+    review_required: true
+
+  - id: S6
+    title: FloatingCompanion + useIdleFloat Worklet (closes OQ-09)
+    depends_on: [S4, S5]
+    fleet_eligible: false
+    files_to_touch:
+      - apps/mobile/src/hooks/useIdleFloat.ts            # create — two-effect reduced-motion pattern; Reanimated 4 stable API; returns AnimatedStyle<ViewStyle>
+      - apps/mobile/src/components/FloatingCompanion.tsx # create — Animated.View wrapper; children:ReactNode; calls useIdleFloat() zero-arg
+      - apps/mobile/app/(root)/index.tsx                 # modify — final: GradientBackground+ContentClamp+FrostedCard+FloatingCompanion+PipSvg
+    checkpoint: "PipSvg floats on home screen; Reduce Motion halves amplitude (not frozen); typecheck exits 0."
+    review_required: true
+
+  - id: S7
+    title: CI + Jest Smoke Harness + Dep-Allowlist Enforcement
+    depends_on: [S6]
+    fleet_eligible: false
+    files_to_touch:
+      - apps/mobile/package.json                        # modify — devDeps (jest-expo, @testing-library/react-native, @types/jest); replace lint/test stubs; add dep-allowlist script
+      - apps/mobile/jest.config.js                      # create — preset:jest-expo; setupFiles; transformIgnorePatterns
+      - apps/mobile/jestSetup.ts                        # create — import 'react-native-reanimated/mock'
+      - apps/mobile/src/__tests__/smoke.test.tsx        # create — 5 CT-3 tests (theme tokens, motion values, companion renders, FloatingCompanion mount, FrostedCard)
+      - apps/mobile/.eslintrc.js                        # create — extends expo + @typescript-eslint/recommended + react-hooks/recommended
+      - apps/mobile/scripts/check-dep-allowlist.mjs     # create — Node ESM; pnpm list --json --prod; AP-12 forbidden patterns; exit 0/1
+      - turbo.json                                      # modify — fill dep-allowlist task body; add imaginary-friend-mobile#build package-scoped override
+      - .github/workflows/mobile-ci.yml                # create — Node 22 + pnpm Corepack v9 + --frozen-lockfile; runs typecheck lint test dep-allowlist
+    checkpoint: "5 smoke tests pass; lint exits 0; dep-allowlist exits 0; mixpanel injection test exits 1; CI YAML syntactically valid."
+    review_required: true
+
+slice_dependency_graph:
+  # Verbatim from outline.md {#slice-dependency-graph}
+  slices:
+    - id: S1
+      label: Monorepo Wiring
+      depends_on: []
+      parallelizable_with: []
+      effort: S
+      wave: 1
+
+    - id: S2
+      label: Restyle Theme + Tokens
+      depends_on: [S1]
+      parallelizable_with: []
+      effort: M
+      wave: 1
+
+    - id: S3
+      label: Fonts + ThemeProvider + expo-router Skeleton
+      depends_on: [S2]
+      parallelizable_with: []
+      effort: M
+      wave: 1
+
+    - id: S4
+      label: Primitives (GradientBackground + FrostedCard)
+      depends_on: [S3]
+      parallelizable_with: [S5]
+      effort: M
+      wave: 2
+
+    - id: S5
+      label: Companion SVGs (Pip, Mochi, Violet, Sunny, Minty)
+      depends_on: [S3]
+      parallelizable_with: [S4]
+      effort: L
+      wave: 2
+
+    - id: S6
+      label: FloatingCompanion + useIdleFloat Worklet
+      depends_on: [S4, S5]
+      parallelizable_with: []
+      effort: M
+      wave: 3
+
+    - id: S7
+      label: CI + Jest Smoke Harness + Dep-Allowlist
+      depends_on: [S6]
+      parallelizable_with: []
+      effort: L
+      wave: 4
+
+closes:
+  open_questions: [OQ-09]   # architecture project-level — closed by S6 worklet + S7 Jest smoke test
+  reviewer_findings_from_intent: 9   # all 9 addressed across S3/S6/S7; none deferred past S7
+  scaffold_report_items: [F-1]       # Expo SDK 54 / Reanimated 4 drift — intentionally targeted and validated
+
+enforces:
+  anti_patterns: [AP-12]   # dep-allowlist script (S7.7) + imaginary-friend-mobile#build Turbo wiring (S7.8) + CI job (S7.9)
+
+implementation_protocol:
+  per_slice:
+    - test-author writes failing tests for the slice's TDD task list (tasks marked [test])
+    - implementer makes them pass touching only files declared in slices[*].files_to_touch
+    - spec-review + code-review sub-agents gate the slice (each slice has a [review] task as its final step)
+    - commit on slice green; commit message format: "feat(mobile-foundation): S<N> <slice title> (002)"
+  branch_strategy: >
+    Commits go to main directly (single dev, monorepo).
+    Per-slice branches only if a fleet wave's parallel slices would conflict in the same file —
+    none expected since S4 ‖ S5 use disjoint files modulo gallery.tsx which uses separate
+    GalleryPrimitivesSection / GalleryCompanionsSection components; whichever PR merges second
+    assembles both sections into gallery.tsx.
+  fleet_coordination:
+    wave: 2
+    parallel_slices: [S4, S5]
+    shared_file_risk: apps/mobile/app/(root)/gallery.tsx
+    mitigation: >
+      S4 implementer creates GalleryPrimitivesSection component and imports it into gallery.tsx.
+      S5 implementer creates GalleryCompanionsSection component; whichever PR merges second
+      assembles both sections into gallery.tsx (brief integration step, no worktree needed).
+
+notes:
+  - Intent Reviewer Findings appended to intent.md under ## Reviewer Findings section (9 findings; gate: passed)
+  - Plan was retried once (autopilot §8) with corrections HIGH-1 (AnimatedStyle type fix), HIGH-2 (Restyle flat colors + companionPalettes refactor), MEDIUM-1..5, LOW-1; one regression fixed inline by orchestrator (ContentClamp forward-dep in S3.4 — resolved by keeping S3 stub primitive-free) plus a stale typecheck command in plan.md L662/677
+  - Spec F-1 describes companionPip as a nested object; plan HIGH-2 correctly flattened to companionPipPrimary/Soft/Glow per Restyle BaseTheme constraint — spirit of F-1 preserved; not a spec violation
+  - GradientBackground.activityTint narrowed from keyof Theme['colors'] to ActivityTint union (MEDIUM-4) — correct and type-safe
+  - SplashScreen.hideAsync imported from 'expo' (not 'expo-splash-screen'); preventAutoHideAsync already called by expo-router/entry — do NOT call again in _layout.tsx
+  - FloatingCompanion lives at src/components/FloatingCompanion.tsx (NOT src/components/primitives/MotionFloat.tsx)
+  - smoke.test.tsx lives at src/__tests__/smoke.test.tsx (spec CT-3 path, NOT __tests__/smoke.test.tsx at package root)
+  - imaginary-friend-mobile#build package-scoped turbo override — do NOT modify the global build task (would break apps/gateway and packages/shared-types)
+  - @sentry/react-native prohibited entirely in dep-allowlist at PoC scope (Reviewer Finding [medium] "AP-12 Sentry carve-out unimplementable via dep-tree alone")
+  - TypeScript version mismatch (mobile ~5.9.2 vs shared-types 5.6) accepted for feature 002; tracked as project-level debt (future fix via pnpm.overrides.typescript)

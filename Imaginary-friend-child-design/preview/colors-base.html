@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Nunito',sans-serif;background:#f5f3ff;padding:24px;display:flex;flex-wrap:wrap;gap:16px;}
+.swatch-row{display:flex;gap:8px;flex-wrap:wrap;}
+.swatch{width:72px;height:72px;border-radius:16px;display:flex;flex-direction:column;justify-content:flex-end;padding:6px;}
+.swatch label{font-size:10px;font-weight:700;color:rgba(0,0,0,0.55);letter-spacing:0.5px;word-break:break-all;}
+.swatch-wide{width:100%;height:52px;border-radius:14px;display:flex;align-items:center;padding:0 16px;gap:12px;}
+.swatch-wide label{font-size:11px;font-weight:700;color:rgba(58,48,96,0.55);}
+.swatch-wide span{font-size:12px;font-weight:800;color:#3a3060;}
+section{width:100%;}
+h2{font-size:11px;font-weight:700;color:rgba(58,48,96,0.45);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
+</style></head><body>
+
+<section>
+<h2>Brand Gradient</h2>
+<div class="swatch-row">
+  <div style="width:100%;height:64px;border-radius:16px;background:linear-gradient(165deg,#b8eee4 0%,#d8f0e8 28%,#f8f0c4 60%,#fce0b8 100%)"></div>
+</div>
+</section>
+
+<section>
+<h2>Ink Scale</h2>
+<div class="swatch-row">
+  <div class="swatch" style="background:#3a3060"><label style="color:white">#3a3060</label></div>
+  <div class="swatch" style="background:rgba(58,48,96,0.6)"><label style="color:white">60%</label></div>
+  <div class="swatch" style="background:rgba(58,48,96,0.4)"><label style="color:white">40%</label></div>
+  <div class="swatch" style="background:rgba(58,48,96,0.25)"><label>25%</label></div>
+  <div class="swatch" style="background:rgba(58,48,96,0.1)"><label>10%</label></div>
+</div>
+</section>
+
+<section>
+<h2>Accent — Primary CTA</h2>
+<div class="swatch-row">
+  <div class="swatch" style="background:#6b7ef0"><label style="color:white">#6b7ef0</label></div>
+  <div class="swatch" style="background:#5b6ef0"><label style="color:white">#5b6ef0</label></div>
+  <div class="swatch" style="background:#4b5ed0"><label style="color:white">#4b5ed0</label></div>
+  <div class="swatch" style="background:linear-gradient(135deg,#6b7ef0,#4b5ed0)"><label style="color:white">Gradient</label></div>
+  <div class="swatch" style="background:rgba(91,110,240,0.4)"><label>Glow 40%</label></div>
+</div>
+</section>
+
+<section>
+<h2>Semantic</h2>
+<div class="swatch-row">
+  <div class="swatch" style="background:#30a060"><label style="color:white">Success</label></div>
+  <div class="swatch" style="background:linear-gradient(135deg,#60d090,#30a060)"><label style="color:white">Success grad</label></div>
+  <div class="swatch" style="background:#d03030"><label style="color:white">Error</label></div>
+  <div class="swatch" style="background:linear-gradient(135deg,#f07070,#d03030)"><label style="color:white">Error grad</label></div>
+  <div class="swatch" style="background:#e08020"><label style="color:white">Warning</label></div>
+</div>
+</section>
+
+<section>
+<h2>Surfaces</h2>
+<div class="swatch-row">
+  <div class="swatch-wide" style="background:rgba(255,255,255,0.92);box-shadow:0 2px 12px rgba(58,48,96,0.1)">
+    <span>rgba(255,255,255, 0.92)</span><label>Strong surface</label>
+  </div>
+  <div class="swatch-wide" style="background:rgba(255,255,255,0.80);box-shadow:0 2px 12px rgba(58,48,96,0.1)">
+    <span>rgba(255,255,255, 0.80)</span><label>Card surface</label>
+  </div>
+  <div class="swatch-wide" style="background:rgba(255,255,255,0.55);box-shadow:0 2px 12px rgba(58,48,96,0.08)">
+    <span>rgba(255,255,255, 0.55)</span><label>Subtle surface</label>
+  </div>
+</div>
+</section>
+
+</body></html>

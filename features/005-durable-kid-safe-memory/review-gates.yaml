@@ -1,0 +1,16 @@
+gates:
+  intent:
+    status: passed
+    reviewer: spec-review+code-review
+    mode: autopilot
+    findings_count: { high: 1, medium: 3, low: 5 }
+    resolution: "1 high + 2 medium patched inline in intent.md; remaining forwarded to Plan as binding contracts"
+    timestamp: 2026-05-10T00:00:00Z
+  plan:
+    status: passed
+    reviewer: spec-review+code-review
+    mode: autopilot
+    findings_count: { high: 1, medium: 1, low: 1 }
+    resolution: "high (T-002 missing depends-on T-001) patched in tasks.md; medium (factoryReset alias for spec §5.B) patched in plan.md + tasks.md S5 import; low (traceability counting) noted, cosmetic only"
+    timestamp: 2026-05-10T00:00:00Z
+

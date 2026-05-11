@@ -1,0 +1,99 @@
+feature: 001-shared-types-schemas-and-providers
+ready: true
+project: 003-imaginary-friend
+date: "2026-05-10"
+
+monorepo_root: D:\Repos\imaginary-friend
+touch_zone: packages/shared-types
+
+# types-only foundational package; commit per slice directly to main per project policy
+branch_strategy: main
+
+# single touch zone — no parallel slices require worktree isolation
+worktree_isolation: false
+
+slices:
+  - id: 1
+    name: primitives-and-refusal-and-cue
+    depends_on: []
+    files:
+      - packages/shared-types/package.json
+      - packages/shared-types/src/primitives.ts
+      - packages/shared-types/src/animation-cue.ts
+      - packages/shared-types/src/__tests__/primitives.test.ts
+      - packages/shared-types/src/__tests__/animation-cue.test.ts
+      - packages/shared-types/src/index.ts    # partial barrel update
+    checkpoint:
+      - typecheck
+      - vitest
+      - build
+
+  - id: 2
+    name: memory-domain
+    depends_on: [1]
+    files:
+      - packages/shared-types/src/memory.ts
+      - packages/shared-types/src/__tests__/memory.test.ts
+      - packages/shared-types/src/index.ts    # partial barrel update
+    checkpoint:
+      - typecheck
+      - vitest
+      - build
+
+  - id: 3
+    name: turn-envelope-and-sse
+    depends_on: [1, 2]
+    files:
+      - packages/shared-types/src/turn-envelope.ts
+      - packages/shared-types/src/sse-response.ts
+      - packages/shared-types/src/__tests__/turn-envelope.test.ts
+      - packages/shared-types/src/__tests__/sse-response.test.ts
+      - packages/shared-types/src/index.ts    # partial barrel update
+    checkpoint:
+      - typecheck
+      - vitest
+      - build
+
+  - id: 4
+    name: provider-interfaces-and-barrel
+    depends_on: [1, 2, 3]
+    files:
+      - packages/shared-types/src/providers/llm.ts
+      - packages/shared-types/src/providers/stt.ts
+      - packages/shared-types/src/providers/tts.ts
+      - packages/shared-types/src/providers/vision.ts
+      - packages/shared-types/src/providers/moderation.ts
+      - packages/shared-types/src/providers/index.ts
+      - packages/shared-types/src/index.ts    # final barrel (replaces stub)
+      - packages/shared-types/src/__tests__/providers.type-test.ts
+    checkpoint:
+      - typecheck
+      - vitest
+      - build
+      - package-builds-cleanly
+
+# No slices can be implemented in parallel (linear dependency chain 1→2→3→4)
+parallel_safe_pairs: []
+
+# vitest must be added to devDeps in Slice 1 before any test checkpoint can pass
+dev_deps_to_add:
+  - package: packages/shared-types
+    name: vitest
+    version: "^2.0.0"
+    type: devDependency
+
+# Schema-level decisions documented here for crispy-implement reference
+implementation_notes:
+  - "Use z.uuid() (Zod 4 top-level) NOT deprecated z.string().uuid()"
+  - "Use z.int() (Zod 4 top-level) NOT legacy z.number().int()"
+  - "Use z.instanceof(Uint8Array) NOT z.instanceof(Buffer) — Buffer is Node-only; Uint8Array is cross-env"
+  - "All intra-package imports MUST use .js extension (NodeNext module resolution requirement)"
+  - "RefusalReason enum only — gateway owns kid-redirect copy strings"
+  - "Single barrel src/index.ts — per-domain subpath exports are P3/deferred"
+  - "No runtime deps beyond zod — no openai, no analytics, no Node built-ins in src/"
+
+reviewer_findings:
+  high_count: 0
+  medium_count: 4    # RF-M-01 through RF-M-04 (all mitigated)
+  low_count: 5       # RF-L-01 through RF-L-05 (all accepted)
+  blockers: 0

@@ -1,0 +1,195 @@
+# Implementation Manifest — Feature 005 · Durable Kid-Safe Memory
+# Produced by: crispy-yield (Phase Y)
+# Consumed by: crispy-implement
+# Date: 2026-05-10
+
+feature: 005-durable-kid-safe-memory
+project: 003-imaginary-friend
+feature_folder: D:\Repos\crispy-docs\projects\003-imaginary-friend\features\005-durable-kid-safe-memory\
+monorepo_root: D:\Repos\imaginary-friend
+
+touch_zone:
+  - apps/mobile/**
+  - pnpm-lock.yaml   # implicit from T-001 `npx expo install expo-crypto`
+
+forbidden_zones:
+  - apps/gateway/**
+  - packages/**
+  - apps/parent/**
+
+artifacts:
+  spec: spec.md
+  intent: intent.md
+  outline: outline.md
+  plan: plan.md
+  tasks: tasks.md
+
+review_gates:
+  intent:
+    status: passed
+    mode: autopilot
+    reviewer: spec-review+code-review
+    findings_count: { high: 1, medium: 3, low: 5 }
+    resolution: >-
+      1 high + 2 medium patched inline in intent.md; remaining forwarded to
+      Plan as binding contracts.
+    timestamp: 2026-05-10T00:00:00Z
+  plan:
+    status: passed
+    mode: autopilot
+    reviewer: spec-review+code-review
+    findings_count: { high: 1, medium: 1, low: 1 }
+    resolution: >-
+      high (T-002 missing depends-on T-001) patched in tasks.md; medium
+      (factoryReset alias for spec §5.B) patched in plan.md + tasks.md S5
+      import; low (traceability counting) noted, cosmetic only.
+    timestamp: 2026-05-10T00:00:00Z
+
+slices:
+  S1:
+    name: "DB Foundation, Schema, UUID v7, Factory-Reset"
+    depends_on: []
+    unblocks: [S2, S3]
+    tasks: [T-001, T-002, T-003, T-004, T-005]
+    deliverables:
+      - apps/mobile/src/memory/db/**
+      - apps/mobile/src/memory/factory-reset/**
+      - apps/mobile/src/memory/index.ts   # skeleton barrel; aliases factoryResetMemory → factoryReset per spec §5.B
+      - apps/mobile/src/memory/__tests__/db.test.ts
+      - apps/mobile/src/memory/__tests__/uuid.test.ts
+      - apps/mobile/src/memory/__tests__/factory-reset.test.ts
+    dep_changes:
+      - { kind: install, package: expo-crypto, command: "npx expo install expo-crypto", workspace: apps/mobile }
+    acceptance_checks:
+      - typecheck green (pnpm -F imaginary-friend-mobile typecheck)
+      - lint green (pnpm -F imaginary-friend-mobile lint, --max-warnings 0)
+      - jest green for slice tests
+      - dep-allowlist green (expo-crypto permitted; turbo run dep-allowlist --filter=imaginary-friend-mobile)
+      - "// future migrations land here" comment present in apps/mobile/src/memory/db/migrations.ts (verbatim grep)
+      - AC-01, AC-02, AC-03, AC-04 covered
+      - AC-34 (API-level), AC-42/AC-43/AC-44/AC-45 (partial, DDL-level)
+      - factoryReset symbol exported from barrel (alias for factoryResetMemory)
+
+  S2:
+    name: "Repos (companion, child-profile, memory-snippet)"
+    depends_on: [S1]
+    unblocks: [S4]
+    tasks: [T-006, T-007, T-008, T-009, T-010]
+    deliverables:
+      - apps/mobile/src/memory/repo/**
+      - apps/mobile/src/memory/redactor/index.ts   # S2 stub: { REDACTOR_VERSION = 1, redact = passthrough }
+      - apps/mobile/src/memory/__tests__/repo.companion.test.ts
+      - apps/mobile/src/memory/__tests__/repo.child-profile.test.ts
+      - apps/mobile/src/memory/__tests__/repo.memory-snippet.test.ts
+      - apps/mobile/src/memory/__tests__/repo.strip-on-read.test.ts
+    acceptance_checks:
+      - every repo getter calls shared-types .parse() before return (AD-2 strip-on-read)
+      - writeSnippet({ kind: 'story-state' }) without activityId throws via zod refinement at the public boundary (spec F-12)
+      - getChildProfile() on empty DB returns ChildProfile.partial().parse({}) with { interests: [] } (spec F-10 step 3)
+      - AC-05, AC-06, AC-07, AC-08, AC-09, AC-23, AC-24 covered
+      - cross-slice gates G-1..G-4 green
+
+  S3:
+    name: "Redactor (versioned, dual-pass, Hermes-safe)"
+    depends_on: [S1]
+    unblocks: [S4]
+    tasks: [T-011, T-012, T-013, T-014, T-015]
+    deliverables:
+      - apps/mobile/src/memory/redactor/patterns.ts
+      - apps/mobile/src/memory/redactor/rules.ts
+      - apps/mobile/src/memory/redactor/index.ts   # replaces S2 stub
+      - apps/mobile/src/memory/__tests__/redactor.test.ts
+    acceptance_checks:
+      - every pattern.source contains no "(?<" — non-capturing groups + forward lookahead only (no lookbehind, no named groups) — Hermes G4
+      - ≥5 positive + ≥5 negative cases per PII category (spec NF-10 floor, outline §S3)
+      - REDACTOR_VERSION constant exported and stamped on each persisted snippet (AC-17)
+      - AC-10..AC-17 covered
+      - S2 repo suite re-runs green against the real redactor (stub-to-real swap regression guard)
+      - cross-slice gates G-1..G-4 green
+
+  S4:
+    name: "Envelope Builder + Trim Policy + 413 Mapping"
+    depends_on: [S2, S3]
+    unblocks: [S5]
+    tasks: [T-016, T-017, T-018, T-019, T-020, T-021]
+    deliverables:
+      - apps/mobile/src/memory/envelope/**
+      - apps/mobile/src/memory/sweep.ts   # function landed here; S5 wires the app-start trigger
+      - apps/mobile/src/memory/__tests__/envelope.build.test.ts
+      - apps/mobile/src/memory/__tests__/envelope.trim.test.ts
+    acceptance_checks:
+      - validateMemoryEnvelopeSize delegated — no local size arithmetic anywhere in envelope/** (structural anti-arithmetic test; Intent G5 / AD-5)
+      - build ordering (kind_priority ASC, last_accessed_at DESC, id ASC) — preferences first, MRU within priority
+      - trim ordering (kind_priority DESC, last_accessed_at ASC, id ASC) — lowest-value oldest first
+      - never-drop-preference invariant + literal MemoryStoreError("preferences_over_cap") at log site (AC-33; intent gate medium)
+      - last_accessed_at bumped to now on every survivor (spec F-13 step 4 / AD-5 step 6); untouched on non-survivors
+      - send-site redactor drops failing rows from envelope but does NOT DELETE from DB (AC-18, AC-19; AD-3 / §6.RD-1)
+      - AC-18, AC-19, AC-22, AC-26..AC-33 covered
+      - ChildProfile.partial().parse({}) fallback in builder step 3 (spec F-10 step 3)
+      - cross-slice gates G-1..G-4 green
+
+  S5:
+    name: "prune_memory Cue + Fact TTL Sweep + Dev Gallery Button + Full AC Gate"
+    depends_on: [S4]
+    unblocks: []
+    tasks: [T-022, T-023, T-024, T-025, T-026]
+    deliverables:
+      - apps/mobile/src/memory/cues/prune-memory.ts
+      - apps/mobile/src/memory/sweep.ts   # S5 edit: app-start trigger appended to db/index.ts bootstrap
+      - apps/mobile/src/memory/db/index.ts   # single edit — append `await sweepExpiredFacts(new Date())` after runMigrations
+      - apps/mobile/app/(root)/gallery.tsx   # single appended __DEV__ block; imports `factoryReset` (spec §5.B alias, NOT factoryResetMemory)
+      - apps/mobile/src/memory/__tests__/sweep.test.ts
+      - apps/mobile/src/memory/__tests__/cues.prune-memory.test.ts
+      - apps/mobile/src/memory/__tests__/gallery-factory-reset.test.tsx
+      - apps/mobile/src/memory/__tests__/integration.acceptance.test.ts
+    acceptance_checks:
+      - prune_memory cue handler reuses shared trimForOverflow (thin wrapper, exactly one call, no retry)
+      - 30-min wall-clock TTL sweep triggered at db init AND envelope-build step 1 (AC-21 + AC-22)
+      - __DEV__ gating at JSX-assembly time (not CSS display:none); subtree absent from React tree when __DEV__ === false (AC-36)
+      - gallery.tsx imports `factoryReset` (spec §5.B / AC-34 literal), NOT `factoryResetMemory`
+      - full spec AC-1..AC-45 green via integration.acceptance.test.ts (binding feature gate per feature-map.md L216)
+      - turbo run build --filter=imaginary-friend-mobile exits 0 (AC-41)
+      - cross-slice gates G-1..G-5 green
+
+parallelizable_waves:
+  - [S1]
+  - [S2, S3]
+  - [S4]
+  - [S5]
+
+cross_slice_gates:
+  - { id: G-1, name: typecheck,       command: "pnpm -F imaginary-friend-mobile typecheck" }
+  - { id: G-2, name: lint,            command: "pnpm -F imaginary-friend-mobile lint" }
+  - { id: G-3, name: test,            command: "pnpm -F imaginary-friend-mobile test" }
+  - { id: G-4, name: dep-allowlist,   command: "node apps/mobile/scripts/check-dep-allowlist.mjs" }
+  - { id: G-5, name: spec-acceptance, command: "pnpm -F imaginary-friend-mobile test --testPathPattern integration.acceptance" }
+
+inherited_context:
+  project_folder: D:\Repos\crispy-docs\projects\003-imaginary-friend\
+  must_read_for_implementer:
+    - "{project}/architecture.md §3, §5, §6.1, §7, §9 AP-01/AP-10/AP-11/AP-12/AP-22, §10 OQ-04"
+    - "{feature}/CONTEXT.md"
+    - "{feature}/spec.md §5 (F-1..F-15), §6 (RD-1..RD-4), §10 (AC-01..AC-45)"
+    - "{feature}/intent.md §Architectural Decisions (AD-1..AD-10), §Error Model, §Reviewer Findings"
+    - "{feature}/plan.md (file-by-file plan + slice acceptance bullets)"
+    - "{feature}/tasks.md §Forwarded findings traceability"
+  shared_types_pkg: imaginary-friend-shared-types
+  features_completed: ["001-shared-types-schemas-and-providers", "002-mobile-foundation-and-design-system"]
+  features_in_flight_other_zones:
+    - "004-gateway-kid-safe-sandwich (apps/gateway/** only — no conflict with apps/mobile/** touch zone)"
+
+forwarded_findings:
+  - { id: F-MED-1, severity: medium, source: code-review, summary: "expo-crypto may need transformIgnorePatterns update after install", realised_by: [T-001] }
+  - { id: F-LOW-1, severity: low,    source: spec-review, summary: "last_accessed_at = now bump on envelope survivors (spec F-13 step 4)", realised_by: [T-017, T-018, T-020] }
+  - { id: F-LOW-2, severity: low,    source: spec-review, summary: "ChildProfile.partial() empty fallback (spec F-10 step 3)", realised_by: [T-007, T-018, T-020] }
+  - { id: F-LOW-3, severity: low,    source: spec-review, summary: "F-12 story-state without activityId zod refinement at public boundary", realised_by: [T-008] }
+  - { id: F-LOW-4, severity: low,    source: spec-review, summary: "Literal `// future migrations land here` comment in migration scaffold (F-2 step 4)", realised_by: [T-004] }
+  - { id: F-LOW-5, severity: low,    source: code-review, summary: "AD-2 strip-on-read enforcement via `.parse()` on every repo getter", realised_by: [T-006, T-007, T-008, T-010] }
+  - { id: F-MED-2, severity: medium, source: spec-review, summary: "Literal MemoryStoreError(\"preferences_over_cap\") code (no TrimImpossibleError variant)", realised_by: [T-016, T-017, T-021] }
+
+fleet_eligible: true
+recommended_mode: autopilot_fleet   # 5 slices; S2 || S3 wave is independent (both depend only on S1)
+
+ready: true
+blocker_count: 0
+slice_count: 5

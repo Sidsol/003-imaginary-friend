@@ -1,0 +1,137 @@
+feature: 004-gateway-kid-safe-sandwich
+project: 003-imaginary-friend
+feature_folder: D:\Repos\crispy-docs\projects\003-imaginary-friend\features\004-gateway-kid-safe-sandwich\
+monorepo_root: D:\Repos\imaginary-friend\
+
+touch_zone:
+  - apps/gateway/**
+
+forbidden_zones:
+  - apps/mobile/**
+  - packages/shared-types/**
+
+tech_stack:
+  node: 22 LTS
+  fastify: ^5
+  test: vitest + supertest (prefer fastify app.inject)
+  validator: zod ^4
+  sqlite_driver: better-sqlite3 ^12
+  http_client: native fetch (no openai SDK for moderation)
+
+slices:
+  - id: S1
+    name: refusal-copy-and-foundations
+    depends_on: []
+    parallelizable_with: []
+    test_files:
+      - apps/gateway/tests/refusal-copy.test.ts
+      - apps/gateway/tests/moderation-verdict-schema.test.ts
+    impl_files:
+      - apps/gateway/src/lib/refusal-copy.ts
+      - apps/gateway/src/schemas/moderation-verdict.ts
+      - apps/gateway/src/schemas/audit-row.ts
+    commit_subject: "feat(gateway): S1 refusal-copy-and-foundations (004)"
+  - id: S2
+    name: system-prompt-assembler
+    depends_on: [S1]
+    parallelizable_with: []
+    test_files:
+      - apps/gateway/tests/system-prompt.test.ts
+    impl_files:
+      - apps/gateway/src/lib/system-prompt/index.ts
+      - apps/gateway/src/lib/system-prompt/personas.ts
+      - apps/gateway/src/lib/system-prompt/activity-modes.ts
+      - apps/gateway/src/lib/system-prompt/memory-block.ts
+      - apps/gateway/src/lib/system-prompt/refusal-taxonomy-block.ts
+    commit_subject: "feat(gateway): S2 system-prompt-assembler (004)"
+  - id: S3
+    name: moderation-pre-plugin
+    depends_on: [S1]
+    parallelizable_with: []
+    test_files:
+      - apps/gateway/tests/crisis-phrases.test.ts
+      - apps/gateway/tests/hazard-list.test.ts
+      - apps/gateway/tests/persona-drift-rules.test.ts
+      - apps/gateway/tests/openai-moderation-provider.test.ts
+      - apps/gateway/tests/moderation-pre-rule-layers.test.ts
+      - apps/gateway/tests/moderation-pre-provider.test.ts
+    impl_files:
+      - apps/gateway/src/lib/crisis-phrases.ts
+      - apps/gateway/src/lib/hazard-list.ts
+      - apps/gateway/src/lib/persona-drift-rules.ts
+      - apps/gateway/src/providers/openai-moderation-provider.ts
+      - apps/gateway/src/providers/stub-moderation-provider.ts
+      - apps/gateway/src/plugins/moderation-pre.ts
+      - apps/gateway/src/server.ts
+    commit_subject: "feat(gateway): S3 moderation-pre-plugin (004)"
+  - id: S4
+    name: moderation-post-plugin
+    depends_on: [S3]
+    parallelizable_with: []
+    test_files:
+      - apps/gateway/tests/moderation-post-cadence.test.ts
+      - apps/gateway/tests/moderation-post-classifier.test.ts
+      - apps/gateway/tests/moderation-post-persona-drift.test.ts
+    impl_files:
+      - apps/gateway/src/plugins/moderation-post.ts
+      - apps/gateway/src/server.ts
+    commit_subject: "feat(gateway): S4 moderation-post-plugin (004)"
+  - id: S5
+    name: refusal-policy-plugin
+    depends_on: [S3]
+    parallelizable_with: []
+    test_files:
+      - apps/gateway/tests/refusal-policy-emit.test.ts
+      - apps/gateway/tests/refusal-policy-loop-escape.test.ts
+      - apps/gateway/tests/refusal-policy-counter-decay.test.ts
+    impl_files:
+      - apps/gateway/src/plugins/refusal-policy.ts
+      - apps/gateway/src/plugins/moderation-pre.ts
+      - apps/gateway/src/plugins/moderation-post.ts
+      - apps/gateway/src/server.ts
+    commit_subject: "feat(gateway): S5 refusal-policy-plugin (004)"
+  - id: S6
+    name: latency-telemetry-and-redteam-and-integration
+    depends_on: [S2, S4, S5]
+    parallelizable_with: []
+    test_files:
+      - apps/gateway/tests/latency-streaming-markers.test.ts
+      - apps/gateway/tests/red-team-suite.test.ts
+      - apps/gateway/tests/sandwich-integration.test.ts
+      - apps/gateway/tests/fixtures/red-team-prompts.json
+    impl_files:
+      - apps/gateway/src/lib/latency-histogram.ts
+    commit_subject: "feat(gateway): S6 latency-telemetry-and-redteam-and-integration (004)"
+
+test_command: "pnpm --filter imaginary-friend-gateway test"
+
+ci_gates:
+  - apps/gateway/tests/dep-allowlist.test.ts
+  - apps/gateway/tests/no-transcript-bytes-in-logs.test.ts
+  - apps/gateway/tests/refusal-reason-source.test.ts
+
+key_constraints:
+  - "Touch zone: apps/gateway/** only"
+  - "No transcript bytes in any log line"
+  - "RefusalReason literals come from shared-types enum (refusal-reason-source.test.ts gate)"
+  - "Crisis + hazard rule layers run BEFORE provider HTTP call"
+  - "Persona-scope clause verbatim in all 5 persona blocks"
+  - "Refusal-loop counter is per-session, in-memory, decays after 5 min idle"
+  - "Hybrid post-LLM cadence: sentence boundary OR 80 tokens, whichever first"
+  - "Fail-open on moderation provider error (PoC posture)"
+
+review_gates:
+  intent:
+    status: passed
+    findings_count: { high: 0, medium: 2, low: 2 }
+  plan:
+    status: passed
+    findings_count: { high: 0, medium: 1, low: 2 }
+
+ready: true
+blocker_count: 0
+blockers: []
+
+metadata:
+  ready: true
+  blocker_count: 0
